@@ -1,0 +1,27 @@
+#ifndef WE_GEO_QUATERNION
+#define WE_GEO_QUATERNION
+
+namespace we::geo {
+	class Quaternion : public Point4f {
+	public:
+		Quaternion();
+		Quaternion(float w, float x, float y, float z);
+		
+		/// Construct from axis and angle. Axis must be normalized!
+		Quaternion(const Vector3f& axis, float theta);
+		
+		/// Complex conjugate
+		Quaternion operator~ () const &;
+		Quaternion operator~ () &&;
+		
+		// Hamilton transform
+		friend Quaternion operator* (const Quaternion& lhs, const Quaternion& rhs);
+		friend Quaternion operator* (const Quaternion& lhs, Quaternion&& rhs);
+		
+		// Constants
+		static const Quaternion INVALID;
+		static const Quaternion ZERO;
+	};
+}
+
+#endif

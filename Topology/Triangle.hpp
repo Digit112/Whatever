@@ -1,0 +1,38 @@
+#ifndef WE_TOP_TRIANGLE
+#define WE_TOP_TRIANGLE
+
+#include "../Geometry/geometry.hpp"
+
+namespace we::top {
+	/// A collection of three indices, each indexing an external array of vertices.
+	/// Many functions require passing the vertices array as an argument.
+	class Triangle {
+	public:
+		uint32_t a;
+		uint32_t b;
+		uint32_t c;
+		
+		Triangle(uint32_t a, uint32_t b, uint32_t c);
+		
+		/// Swaps the first and last vertices, reversing the direction of the normal vector.
+		void reverse();
+		
+		/// Returns the normal.
+		/// Vertices are ordered counter-clockwise, so if you curl your right-hand fingers through vertices a -> b -> c, your thumb points in the direction of the normal.
+		geo::Vector3f get_normal(const std::vector<Vertex>& vertices) const;
+		
+		/// Returns the area of this triangle.
+		float get_area(const std::vector<Vertex>& vertices) const;
+		
+		/// Returns the interior angle of a given vertex.
+		/// Index must be 0, 1, or 2.
+		float get_interior_angle_at(int index, const std::vector<Vertex>& vertices) const;
+		
+		/// Shorthand for 2pi - get_interior_angle_at()
+		float get_exterior_angle_at(int index, const std::vector<Vertex>& vertices) const;
+	};
+}
+
+#include "Triangle.cpp"
+
+#endif
