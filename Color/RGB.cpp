@@ -1,5 +1,21 @@
 
 namespace we::col {
+	RGB lerp(const RGB& lhs, const RGB& rhs, float t) {
+		return RGB(
+			(uint8_t) ((rhs.r - lhs.r) * t + lhs.r),
+			(uint8_t) ((rhs.g - lhs.g) * t + lhs.g),
+			(uint8_t) ((rhs.b - lhs.b) * t + lhs.b)
+		);
+	}
+	
+	RGB lerp(const RGB& a, const RGB& b, const RGB& c, float ta, float tb, float tc, float denominator = 1) {
+		return RGB(
+			(uint8_t) ((a.r * ta + b.r * tb + c.r * tc) / denominator),
+			(uint8_t) ((a.g * ta + b.g * tb + c.g * tc) / denominator),
+			(uint8_t) ((a.b * ta + b.b * tb + c.b * tc) / denominator)
+		);
+	}
+	
 	const RGB RGB::BLACK{0,   0,   0};
 	const RGB RGB::WHITE{255, 255, 255};
 

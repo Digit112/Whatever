@@ -12,6 +12,7 @@ namespace we::top {
 		uint32_t b;
 		uint32_t c;
 		
+		Triangle() = default;
 		Triangle(uint32_t a, uint32_t b, uint32_t c);
 		
 		/// Swaps the first and last vertices, reversing the direction of the normal vector.
@@ -19,7 +20,7 @@ namespace we::top {
 		
 		/// Returns the normal.
 		/// Vertices are ordered counter-clockwise, so if you curl your right-hand fingers through vertices a -> b -> c, your thumb points in the direction of the normal.
-		geo::Vector3f get_normal(const std::vector<Vertex>& vertices) const;
+		geo::Vector3 get_normal(const std::vector<Vertex>& vertices) const;
 		
 		/// Returns the area of this triangle.
 		float get_area(const std::vector<Vertex>& vertices) const;

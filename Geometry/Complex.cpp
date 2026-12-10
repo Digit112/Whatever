@@ -1,7 +1,7 @@
 
 namespace we::geo {
 	Complex::Complex() : Complex(Complex::INVALID) {}
-	Complex::Complex(float x, float y) : Point2f(x, y) {}
+	Complex::Complex(float x, float y) : Point2(x, y) {}
 	
 	Complex Complex::operator~ () const &
 	{ return Complex(this->x, -this->y); }
@@ -21,5 +21,6 @@ namespace we::geo {
 	
 	// ---- Consts ---- //
 	const Complex Complex::INVALID{NAN, NAN};
+	const Complex Complex::IDENTITY{1, 0};
 	const Complex Complex::ZERO{0, 0};
 }

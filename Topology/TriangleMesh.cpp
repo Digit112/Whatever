@@ -4,12 +4,12 @@ namespace we::top {
 		: vertices(vertices), triangles(triangles) {}
 	
 	void TriangleMesh::write_vertex_normals(VertNormCalcMethod calc_method) {
-		std::vector<geo::Vector3f> cumul_avgs(vertices.size(), geo::Vector3f::ZERO);
+		std::vector<geo::Vector3> cumul_avgs(vertices.size(), geo::Vector3::ZERO);
 		std::vector<float>    cumul_wgts(vertices.size(), 0);
 		
 		for (Triangle tri: triangles) {
 			// Get weights
-			float weight_a, weight_b, weight_c;
+			float weight_a=0, weight_b=0, weight_c=0;
 			switch (calc_method) {
 				case VertNormCalcMethod::UNWEIGHTED_AVG: // UNWEIGHTED LINEAR INTERPOLATION OF VERTEX NORMALS.
 				weight_a = 1;
@@ -28,10 +28,13 @@ namespace we::top {
 				weight_b = tri.get_interior_angle_at(1, vertices);
 				weight_c = tri.get_interior_angle_at(2, vertices);
 				break;
+				
+				default:
+				assert(false);
 			}
 			
 			// Accumulate weighted normals.
-			geo::Vector3f normal = tri.get_normal(vertices);
+			geo::Vector3 normal = tri.get_normal(vertices);
 			cumul_avgs[tri.a] += normal * weight_a;
 			cumul_wgts[tri.a] += weight_a;
 			
@@ -49,7 +52,7 @@ namespace we::top {
 				vert.normal.normalize();
 			}
 			else {
-				vert.normal = geo::Vector3f::INVALID;
+				vert.normal = geo::Vector3::INVALID;
 			}
 
 			vert_i++;

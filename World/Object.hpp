@@ -1,14 +1,34 @@
-#ifndef WE_WOR_MODEL
-#define WE_WOR_MODEL
+#ifndef WE_WOR_OBJECT
+#define WE_WOR_OBJECT
 
 namespace we::wor {
-	/// An object has a position, rotation, and scale.
-	class Model : public Object {
+	/// Polymorphic base class of all entities with transforms.
+	class Object {
 	public:
-		top::Mesh mesh;
+		geo::Affine3 transform;
+		
+		Object();
+		Object(const geo::Affine3& transform);
+		
+		/// Translate this object by the specified offset.
+		void translate(geo::Vector3);
+		
+		/// Scale the basis of this object's transform.
+		/// Does not move the object origin.
+		void scale(geo::Vector3);
+		
+		/// Rotate the basis of this object's transform.
+		/// Does not move the object origin.
+		void rotate(geo::Quaternion);
+		
+		/// Returns "Object"
+		virtual std::string get_type_str() const;
+		
+		// Virtual destructor.
+		virtual ~Object() = default;
 	};
 }
 
-#include "Model.cpp"
+#include "Object.cpp"
 
 #endif

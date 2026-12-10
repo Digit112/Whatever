@@ -6,17 +6,19 @@ namespace we::top {
 	/// Note the normal can be calculated only by a mesh.
 	class Vertex {
 	public:
-		geo::Point3f xyz; /// Position
-		geo::Point2f uv; /// Texture Coordinate
+		geo::Point3 xyz; /// Position
+		geo::Point2 uv; /// Texture Coordinate
 		
-		geo::Vector3f normal; /// Vertex normal. Used for certain shading techniques.
+		geo::Vector3 normal; /// Vertex normal. Used for certain shading techniques.
 		col::RGB color; /// Color. Used for certain shading techniques.
 		
 		Vertex(
-			geo::Point3f xyz = geo::Point3f::INVALID, 
-			geo::Point2f uv = geo::Point2f::INVALID,
+			geo::Point3 xyz = geo::Point3::INVALID, 
+			geo::Point2 uv = geo::Point2::INVALID,
 			col::RGB color = col::RGB{0, 0, 0}
 		);
+		
+		friend Vertex interpolated(const Vertex& lhs, const Vertex& rhs, float t);
 	};
 }
 

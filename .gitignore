@@ -2,3 +2,8 @@ docs/*
 
 *.out
 *.exe
+
+*.mp4
+*.mkv
+*.ppm
+*.png

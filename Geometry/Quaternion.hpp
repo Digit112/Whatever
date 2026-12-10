@@ -2,13 +2,13 @@
 #define WE_GEO_QUATERNION
 
 namespace we::geo {
-	class Quaternion : public Point4f {
+	class Quaternion : public Point4 {
 	public:
 		Quaternion();
 		Quaternion(float w, float x, float y, float z);
 		
 		/// Construct from axis and angle. Axis must be normalized!
-		Quaternion(const Vector3f& axis, float theta);
+		Quaternion(const Vector3& axis, float theta);
 		
 		/// Complex conjugate
 		Quaternion operator~ () const &;
@@ -20,6 +20,7 @@ namespace we::geo {
 		
 		// Constants
 		static const Quaternion INVALID;
+		static const Quaternion IDENTITY;
 		static const Quaternion ZERO;
 	};
 }

@@ -61,7 +61,7 @@
     mt::detail::assertNotEqual((a), (b), #a " != " #b, __FILE__, __LINE__); \
   } while (0)
 
-// Addition by eko asserts abs(a - b) < epsilon
+// Addition by eko, asserts approx_equal(a, b, epsilon). Asserts std::abs(a - b) < epsilon for primitives.
 #define ASSERT_AEQ(a, b, epsilon)                                                         \
   do {                                                                                    \
     mt::detail::assertApproxEqual((a), (b), (epsilon), #a " != " #b, __FILE__, __LINE__); \
@@ -210,9 +210,13 @@ void assertNotEqual(const A& a, const B& b, const char* description, const char*
   }
 }
 
+bool approx_equal(double lhs, double rhs, double epsilon) {
+	return std::abs(lhs - rhs) <= epsilon;
+}
+
 template <typename A, typename B, typename eps_type> // Addition by eko
 void assertApproxEqual(const A& a, const B& b, const eps_type& epsilon, const char* description, const char* file, int line) {
-  if (!(fabs(a - b) < epsilon)) {
+  if (!approx_equal(a, b, epsilon)) {
     throw AssertFailedException(description, file, line, comparisonDetails(a, b, " != "));
   }
 }

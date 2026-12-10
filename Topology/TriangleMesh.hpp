@@ -16,7 +16,7 @@ namespace we::top {
 		TriangleMesh(std::vector<Vertex> vertices, std::vector<Triangle> triangles);
 		
 		/// Calculates and writes the vertex normals to all the vertices.
-		/// Vertices are not guaranteed to have normals. Vertices with no adjacent faces recieve Vector3f::INVALID, vertices whose faces cancel eachother out recieve Vector3f::ZERO. Neither of these situations are common among typical manifold meshes but both must always be accounted for.
+		/// Vertices are not guaranteed to have normals. Vertices with no adjacent faces recieve Vector3::INVALID, vertices whose faces cancel eachother out recieve Vector3::ZERO. Neither of these situations are common among typical manifold meshes but both must always be accounted for.
 		void write_vertex_normals(VertNormCalcMethod calc_method);
 	};
 }

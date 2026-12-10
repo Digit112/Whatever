@@ -5,7 +5,7 @@ namespace we::top {
 	void Triangle::reverse()
 	{ std::swap(a, c); }
 	
-	geo::Vector3f Triangle::get_normal(const std::vector<Vertex>& vertices) const {
+	geo::Vector3 Triangle::get_normal(const std::vector<Vertex>& vertices) const {
 		return geo::cross(
 			vertices[b].xyz - vertices[a].xyz,
 			vertices[c].xyz - vertices[a].xyz

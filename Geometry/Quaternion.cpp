@@ -1,10 +1,10 @@
 
 namespace we::geo {
 	Quaternion::Quaternion() : Quaternion(Quaternion::INVALID) {}
-	Quaternion::Quaternion(float w, float x, float y, float z) : Point4f(w, x, y, z) {}
+	Quaternion::Quaternion(float w, float x, float y, float z) : Point4(w, x, y, z) {}
 	
-	Quaternion::Quaternion(const Vector3f& axis, float theta)
-		: Point4f(cos(theta/2), axis.x*sin(theta/2), axis.y*sin(theta/2), axis.z*sin(theta/2)) {}
+	Quaternion::Quaternion(const Vector3& axis, float theta)
+		: Point4(cos(theta/2), axis.x*sin(theta/2), axis.y*sin(theta/2), axis.z*sin(theta/2)) {}
 	
 	Quaternion Quaternion::operator~ () const &
 	{ return Quaternion(this->w, -this->x, -this->y, -this->z); }
@@ -32,5 +32,6 @@ namespace we::geo {
 	
 	// ---- Consts ---- //
 	const Quaternion Quaternion::INVALID{NAN, NAN, NAN, NAN};
+	const Quaternion Quaternion::IDENTITY{1, 0, 0, 0};
 	const Quaternion Quaternion::ZERO{0, 0, 0, 0};
 }

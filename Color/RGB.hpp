@@ -11,7 +11,16 @@ namespace we {
 			uint8_t g;
 			uint8_t b;
 			
+			RGB() : r(0), g(0), b(0) {}
 			RGB(uint8_t r, uint8_t g, uint8_t b) : r(r), g(g), b(b) {}
+			
+			/// Interpolate between two colors
+			friend RGB lerp(const RGB& lhs, const RGB& rhs, float t);
+			
+			/// Interpolate between three colors.
+			/// Supply three colors and their weights.
+			/// Supply a denominator to divide the final result by.
+			friend RGB lerp(const RGB& a, const RGB& b, const RGB& d, float ta, float tb, float tc, float denominator);
 			
 			// RGB defs
 			static const RGB BLACK;

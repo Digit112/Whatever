@@ -2,7 +2,7 @@
 #define WE_GEO_COMPLEX
 
 namespace we::geo {
-	class Complex : public Point2f {
+	class Complex : public Point2 {
 	public:
 		Complex();
 		Complex(float x, float y);
@@ -17,6 +17,7 @@ namespace we::geo {
 		
 		// Constants
 		static const Complex INVALID;
+		static const Complex IDENTITY;
 		static const Complex ZERO;
 	};
 }

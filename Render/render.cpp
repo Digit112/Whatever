@@ -1,0 +1,253 @@
+
+namespace we::rend {
+	void render(
+		RenderResult& result,
+		const wor::Scene& scene,
+		const wor::Camera& camera,
+		bool debug = false
+	) {
+		//std::cout << "Rendering..." << std::endl;
+		
+		size_t width  = result.width;
+		size_t height = result.height;
+		
+		// Get projection matrix.
+		geo::Projective3 proj_view = camera.get_projection_matrix() * camera.get_view_matrix();
+		
+		std::vector<Fragment> fragment_buffer(width*height);
+		std::vector<float> depth_buffer(width*height, 1);
+		
+		// Iterate over nodes.
+		//std::cout << "Enumerating Objects..." << std::endl;
+		for (auto it = scene.begin(); it != scene.end(); ++it) {
+			const wor::Node& node = *it;
+			
+			// Cast to model.
+			const wor::Model* model_ptr = dynamic_cast<const wor::Model*>(&node);
+			if (model_ptr == nullptr) continue;
+			
+			const wor::Model& model = *model_ptr;
+			
+			// -------- Project Vertices -------- //
+			
+			std::vector<geo::Point4> projected;
+			geo::Projective3 proj_view_model = proj_view * it.current_global_transform();
+			
+			for (const top::Vertex vert : model.mesh->vertices) {
+				//std::cout << proj_view_model << " * " << vert.xyz << " = " << proj_view_model * vert.xyz << std::endl;
+				projected.push_back(proj_view_model * vert.xyz);
+				projected.back() = geo::Point4(
+					projected.back().z,
+					projected.back().w,
+					projected.back().x,
+					projected.back().y
+				); // Swizzle! TODO: Change affine and linear to have an implicit *first* row instead of last, to avoid this.
+			}
+			
+			// std::cout << "Projected Verts: " << std::endl;
+			// for (const geo::Point4& point : projected) {
+				// std::cout << point << std::endl;
+			// }
+			
+			// Ping-pong buffers.
+			geo::Point4 clip_proj_buff[9];
+			geo::Point4 clip_proj_temp_buff[9];
+			
+			top::Vertex clip_vert_buff[9];
+			top::Vertex clip_vert_temp_buff[9];
+			
+			int num_clip_verts = 3;
+			for (const top::Triangle tri : model.mesh->triangles) {
+				//std::cout << "Triangle: " << tri.a << ", " << tri.b << ", " << tri.c << std::endl;
+				//std::cout << "Points: " << projected[tri.a] << ", " << projected[tri.b] << ", " << projected[tri.c] << std::endl;
+				
+				// -------- Culling -------- //
+				
+				// Cull triangles intersecting the near plane.
+				// TODO: Delete
+				if (projected[tri.a].y <= 0) continue;
+				if (projected[tri.b].y <= 0) continue;
+				if (projected[tri.c].y <= 0) continue;
+				
+				//std::cout << "Culling Complete" << std::endl;
+				
+				// -------- Clipping -------- //
+				
+				// Load the triangle into the clip buffer.
+				clip_vert_buff[0] = model.mesh->vertices[tri.a];
+				clip_vert_buff[1] = model.mesh->vertices[tri.b];
+				clip_vert_buff[2] = model.mesh->vertices[tri.c];
+				
+				clip_proj_buff[0] = projected[tri.a];
+				clip_proj_buff[1] = projected[tri.b];
+				clip_proj_buff[2] = projected[tri.c];
+				
+				//std::cout << "Loaded: " << clip_vert_buff[0].xyz << ", " << clip_vert_buff[1].xyz << ", " << clip_vert_buff[2].xyz << std::endl;
+				//std::cout << "Loaded Projected: " << clip_proj_buff[0] << ", " << clip_proj_buff[1] << ", " << clip_proj_buff[2] << std::endl;
+				
+				// TODO: Clip correctly (implement)
+				// Set up ping-pong buffer pointers.
+				geo::Point4 (*clip_proj_in_buff)[9] = &clip_proj_buff;
+				geo::Point4 (*clip_proj_out_buff)[9] = &clip_proj_temp_buff;
+				
+				top::Vertex (*clip_vert_in_buff)[9] = &clip_vert_buff;
+				top::Vertex (*clip_vert_out_buff)[9] = &clip_vert_temp_buff;
+				
+				num_clip_verts = 3;
+				
+				for (int i = 0; i < 6; i++) {
+					// Implement Sutherland–Hodgman algorithm
+					// Intersect all edges in "in" with a plane, output to "out"
+					
+					// We always write to clip_vert_buff & clip_proj_buff last.
+					std::swap(clip_proj_in_buff, clip_proj_out_buff);
+					std::swap(clip_vert_in_buff, clip_vert_out_buff);
+				}
+				
+				// Convert all projected vertices to normalized device coordinates.
+				for (int i = 0; i < num_clip_verts; i++) {
+					clip_proj_buff[i].x /= clip_proj_buff[i].w;
+					clip_proj_buff[i].y /= clip_proj_buff[i].w;
+					clip_proj_buff[i].z /= clip_proj_buff[i].w;
+				}
+				
+				// -------- Fragment Generation -------- //
+				
+				// Multiplier to get into screen space from flattened NDC space.
+				geo::Vector2 sp_delta(width / 2.0f, height / -2.0f);
+				
+				geo::Rect2 screen_bounds(geo::Point2(0, 0), geo::Vector2(width, height));
+				
+				// Iterate over the triangle shards.
+				for (int i = 0; i < num_clip_verts - 2; i++) {
+					//std::cout << "  Shard: 0, " << i+1 << ", " << i+2 << std::endl;
+					
+					// TODO: Triangulating the clip verts should arguably be more clever.
+					// Get the verts of a triangle.
+					top::Vertex a = clip_vert_buff[0  ];
+					top::Vertex b = clip_vert_buff[i+1];
+					top::Vertex c = clip_vert_buff[i+2];
+					
+					geo::Point4 proj_a = clip_proj_buff[0  ];
+					geo::Point4 proj_b = clip_proj_buff[i+1];
+					geo::Point4 proj_c = clip_proj_buff[i+2];
+					
+					// Get the screen-space vertices of the triangle.
+					geo::Point2 sp_a = (geo::Vector2(1, -1) + proj_a.xz()) * sp_delta;
+					geo::Point2 sp_b = (geo::Vector2(1, -1) + proj_b.xz()) * sp_delta;
+					geo::Point2 sp_c = (geo::Vector2(1, -1) + proj_c.xz()) * sp_delta;
+					
+					//std::cout << "  Have Flat NDC Coords: " << proj_a.xz() << ", " << proj_b.xz() << ", " << proj_c.xz() << std::endl;
+					//std::cout << "  Have SP Coords: " << sp_a << ", " << sp_b << ", " << sp_c << std::endl;
+					
+					// Area of the triangle in screen-space pixels.
+					float tri_shard_sarea = cross(sp_b - sp_a, sp_c - sp_a);
+					
+					//std::cout << "  Shard signed area: " << tri_shard_sarea << std::endl;
+					
+					// Enforce counter-clockwise winding.
+					// Necessary for tiebreaking.
+					if (tri_shard_sarea < 0) {
+						std::swap(sp_b, sp_c);
+						std::swap(proj_b, proj_c);
+						std::swap(b, c);
+						tri_shard_sarea = -tri_shard_sarea;
+					}
+					
+					// If the shard is too small to perform detection, skip it.
+					// Note the area is measured in pixels so the epsilon should never need to change.
+					if (tri_shard_sarea < 1E-3)
+						continue;
+					
+					float wa, wb, wc = 1.0f/3;
+					
+					// Get screen-space bounds of this triangle.
+					geo::Rect2 sp_bounds(sp_a, sp_b);
+					sp_bounds.include(sp_c);
+					sp_bounds.round();
+					sp_bounds.end = sp_bounds.end + geo::Vector2(1, 1); // Far boundaries are exclusive.
+					sp_bounds = intersect(sp_bounds, screen_bounds);
+					
+					//std::cout << "  Bounds: " << sp_bounds.start << ", " << sp_bounds.end << std::endl;
+					
+					// Iterate over bounding box.
+					// Each iteration may produce a fragment.
+					for (size_t x = sp_bounds.left(); x < sp_bounds.right(); x++) {
+						for (size_t y = sp_bounds.top(); y < sp_bounds.bottom(); y++) {
+							geo::Point2 samp(x, y);
+							
+							wc = cross(sp_b - sp_a, samp - sp_a) / tri_shard_sarea;
+							wb = cross(samp - sp_a, sp_c - sp_a) / tri_shard_sarea;
+							wa = 1 - wc - wb;
+							
+							if (debug)
+								std::cout << "    Frag: " << samp << ", " << wa << ", " << wb << ", " << wc << std::endl;
+							
+							if (wa < 0 || wb < 0 || wc < 0)
+								continue; // Fragment not inside the triangle.
+							
+							// Tie-beaking goes to the right triangle, failing that the lower triangle.
+							// Prevent gaps and overlaps between faces sharing an edge.
+							// With counter-clockwise winding, do not rasterize any pixel which lays on an edge traveling eastward or northward.
+							// TODO: Pull out into a function and test this godforsaken gibberish.
+							if (wa == 0) {
+								float dx = sp_c.x - sp_b.x;
+								float dy = sp_c.y - sp_b.y;
+								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
+							}
+							
+							if (wb == 0) {
+								float dx = sp_a.x - sp_c.x;
+								float dy = sp_a.y - sp_c.y;
+								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
+							}
+							
+							if (wc == 0) {
+								float dx = sp_b.x - sp_a.x;
+								float dy = sp_b.y - sp_a.y;
+								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
+							}
+							
+							//std::cout << "    INTERNAL: " << x << ", " << y << std::endl;
+							
+							float ndc_depth = proj_a.y * wa + proj_b.y * wb + proj_c.y * wc;
+							
+							// Depth check
+							if (ndc_depth >= depth_buffer[y*width+x]) {
+								//std::cout << "SKIPPING (" << ndc_depth << " >= " << depth_buffer[y*width+x] << ")" << std::endl;
+								continue;
+							}
+							
+							depth_buffer[y*width+x] = ndc_depth;
+							
+							// Equalize interpolation by dividing by depth.
+							float fac_a = wa / proj_a.w;
+							float fac_b = wb / proj_b.w;
+							float fac_c = wc / proj_c.w;
+							float depth_inv_lerp = fac_a + fac_b + fac_c;
+							
+							// Interpolate
+							geo::Point3  new_xyz    = lerp(a.xyz,    b.xyz,    c.xyz,    fac_a, fac_b, fac_c) / depth_inv_lerp;
+							geo::Point2  new_uv     = lerp(a.uv,     b.uv,     c.uv,     fac_a, fac_b, fac_c) / depth_inv_lerp;
+							geo::Vector3 new_normal = lerp(a.normal, b.normal, c.normal, fac_a, fac_b, fac_c) / depth_inv_lerp;
+							col::RGB     new_color  = lerp(a.color,  b.color,  c.color,  fac_a, fac_b, fac_c, depth_inv_lerp);
+							
+							fragment_buffer[y*width + x] = Fragment{
+								x, y,
+								new_xyz, new_uv,
+								new_normal,
+								new_color
+							};
+						}
+					}
+				}
+			}
+		}
+		
+		for (size_t x = 0; x < width; x++) {
+			for (size_t y = 0; y < height; y++) {
+				result[x, y] = fragment_buffer[y*width+x].color;
+			}
+		}
+	}
+}
