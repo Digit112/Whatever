@@ -20,19 +20,47 @@ int main() {
 	printf("Hello Whatever!\n");
 	
 	{ // New Scope
-		// Unit tetrahedron
+		// UV-unwrapped Cube
+		// Requires duplicate verts for correct UV wrapping.
+		// Each set will be combined into a triangle strip forming three sides of the cube.
 		std::vector<Vertex> verts = {
-			Vertex(Point3(0, 0, 0), Point2(0, 0), RGB(255, 255, 255)),
-			Vertex(Point3(1, 0, 0), Point2(0, 0), RGB(255, 0,   0  )),
-			Vertex(Point3(0, 1, 0), Point2(0, 0), RGB(0,   255, 0  )),
-			Vertex(Point3(0, 0, 1), Point2(0, 0), RGB(0,   0,   255))
+			// Strip spanning left, bottom, and right faces.
+			Vertex(Point3(-1, -1, -1), Point2(0, 0), RGB(85,  85,  85 )),
+			Vertex(Point3(-1, -1,  1), Point2(0, 1), RGB(85,  85,  170)),
+			Vertex(Point3(-1,  1, -1), Point2(1, 0), RGB(85,  170, 85 )),
+			Vertex(Point3(-1,  1,  1), Point2(1, 1), RGB(85,  170, 170)),
+			Vertex(Point3( 1, -1, -1), Point2(0, 1), RGB(170, 85,  85 )),
+			Vertex(Point3( 1, -1,  1), Point2(0, 0), RGB(170, 85,  170)),
+			Vertex(Point3( 1,  1, -1), Point2(1, 1), RGB(170, 170, 85 )),
+			Vertex(Point3( 1,  1,  1), Point2(1, 0), RGB(170, 170, 170)),
+			
+			// Strip spanning front, top, and back faces.
+			Vertex(Point3(-1, -1, -1), Point2(0, 0), RGB(0,   0,   0  )),
+			Vertex(Point3(-1, -1,  1), Point2(0, 1), RGB(0,   0,   255)),
+			Vertex(Point3(-1,  1, -1), Point2(0, 1), RGB(0,   255, 0  )),
+			Vertex(Point3(-1,  1,  1), Point2(0, 0), RGB(0,   255, 255)),
+			Vertex(Point3( 1, -1, -1), Point2(1, 0), RGB(255, 0,   0  )),
+			Vertex(Point3( 1, -1,  1), Point2(1, 1), RGB(255, 0,   255)),
+			Vertex(Point3( 1,  1, -1), Point2(1, 1), RGB(255, 255, 0  )),
+			Vertex(Point3( 1,  1,  1), Point2(1, 0), RGB(255, 255, 255))
 		};
 		
 		std::vector<Triangle> tris = {
-			Triangle(0, 1, 3),
-			Triangle(0, 3, 2),
-			Triangle(0, 2, 1),
-			Triangle(1, 2, 3)
+			// Strip spanning left, bottom, and right faces.
+			Triangle(1, 3, 2),
+			Triangle(0, 1, 2),
+			Triangle(0, 2, 6),
+			Triangle(0, 6, 4),
+			Triangle(4, 6, 7),
+			Triangle(4, 7, 5),
+			
+			// Strip spanning front, top, and back faces.
+			Triangle(8,  12, 9 ),
+			Triangle(9,  12, 13),
+			Triangle(9,  13, 11),
+			Triangle(11, 13, 15),
+			Triangle(11, 15, 14),
+			Triangle(10, 11, 14)
 		};
 		
 		std::shared_ptr<TriangleMesh> tmesh = std::make_shared<TriangleMesh>(verts, tris);
@@ -40,7 +68,7 @@ int main() {
 		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh);
 		model1->transform = Affine3(Vector3(0, 2, 0));
 		
-		std::unique_ptr<Camera> camera = std::make_unique<Camera>(Affine3(Vector3(0, -2, 0.4)));
+		std::unique_ptr<Camera> camera = std::make_unique<Camera>(Affine3(Vector3(0, -4, 0)));
 		
 		// Create scene and add children.
 		Scene scene;
