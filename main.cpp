@@ -7,6 +7,7 @@
 #include <vector>
 
 using namespace we::col;
+using namespace we::img;
 using namespace we::geo;
 using namespace we::top;
 using namespace we::wor;
@@ -62,6 +63,16 @@ int main() {
 			Triangle(11, 15, 14),
 			Triangle(10, 11, 14)
 		};
+		
+		// Load texture
+		try {
+			Image<RGB> diffuse = Image<RGB>::from_ppm("./assets/crate.ppm");
+		}
+		catch (const std::exception& e) {
+			std::cerr << "Exception: " << e.what() << "\n";
+			std::abort();
+		}
+
 		
 		std::shared_ptr<TriangleMesh> tmesh = std::make_shared<TriangleMesh>(verts, tris);
 		

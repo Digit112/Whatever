@@ -8,6 +8,7 @@ namespace we::wor {
 	class Model : public Node {
 	public:
 		std::shared_ptr<top::TriangleMesh> mesh;
+		std::shared_ptr<img::Image<RGB>> texture;
 		
 		Model(std::shared_ptr<top::TriangleMesh> mesh);
 		
