@@ -4,7 +4,7 @@ This time for real.
 
 ### Compilation
 
-C++23 is required. `-O3` produces a 3-4x speedup.
+C++23 is required. g++ 16 or greater is required for support. `-O3` produces a 3-4x speedup.
 
 ```
 g++ -std=c++23 -Wno-comma-subscript -fmax-errors=2 -Wall -O3 main.cpp

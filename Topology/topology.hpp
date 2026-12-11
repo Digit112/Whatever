@@ -1,7 +1,7 @@
 #ifndef WE_TOP
 #define WE_TOP
 
-#include "..\Color\color.hpp"
+#include "../Color/color.hpp"
 
 #include <cassert>
 #include <cstdint>

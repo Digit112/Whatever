@@ -1,6 +1,8 @@
 #ifndef WE_GEO
 #define WE_GEO
 
+#include <memory>
+
 namespace we::geo {
 	class Vector2;
 	class Vector3;
@@ -12,10 +14,10 @@ namespace we::geo {
 
 	class Complex;
 	class Quaternion;
-	
+
 	class Affine3;
 	class Projective3;
-	
+
 	class Rect2;
 }
 
