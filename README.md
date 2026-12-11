@@ -2,15 +2,31 @@
 
 This time for real.
 
-Suggested compilation command:
+### Compilation
+
+C++23 is required. `-O3` produces a 3-4x speedup.
 
 ```
-g++ -std=c++23 -Wno-comma-subscript -fmax-errors=2 -Wall
+g++ -std=c++23 -Wno-comma-subscript -fmax-errors=2 -Wall -O3 main.cpp
+```
+
+### Video Production
+
+The program outputs .ppm files which are a simplistic, uncompressed image format. The following settings ensure the video will play correctly on most platforms.
+
+```
+ffmpeg -framerate 24 -i out/%03d.ppm -c:v libx264 -crf 23 -pix_fmt yuv420p out.mp4 -y
 ```
 
 ## Architectural Generalities
 
-The we::wor::Scene object consists of a hierarchical tree structure of Nodes, a polymorphic class with an Affine3 (A transformation matrix). The structural is similar to a Godot SceneTree except that all nodes must have a 3D transform and are not reference counted. Ownership returns to the caller when a node is removed from the tree.
+The we::wor::Scene object consists of a hierarchical tree structure of Nodes, a polymorphic class with an Affine3 (A transformation matrix). The structure is similar to a Godot SceneTree except that all nodes must have a 3D transform and are not reference counted. Ownership returns to the caller when a node is removed from the tree.
+
+Derived Node types currently include Camera, Light, and Model.
+
+### Rendering Pipeline
+
+The current rendering pipeline projects verts using a projection*view*model transformation matrix. Triangles are clipped in homogeneous clip space to produce a set of "shards" for which a bounding rectangle is generated in screen space. The pixels within the bounding box are the candidate fragments. Their barycentric coordinates are generated to determine their inclusion in the triangle and, if they are within the triangle, then the properties of the vertices are interpolated using the projected vertex's homogeneous coordinate to account for projection distortion
 
 ## Namespaces Overview
 
