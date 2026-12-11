@@ -21,7 +21,7 @@ namespace we::geo {
 	
 	Projective3::Projective3(float l, float r, float n, float f, float b, float t) : Projective3({
 		(2*n) / (r-l), (r+l) / (l-r), 0,             0,
-		0,                 f / (f-n), 0,             (f*n) / (n-f),
+		0,                 n / (n-f), 0,             (f*n) / (f-n),
 		0,             (t+b) / (b-t), (2*n) / (t-b), 0,
 		0,             1,             0,             0
 	}) {

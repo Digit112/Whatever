@@ -15,7 +15,7 @@ namespace we::rend {
 		geo::Projective3 proj_view = camera.get_projection_matrix() * camera.get_view_matrix();
 		
 		std::vector<Fragment> fragment_buffer(width*height);
-		std::vector<float> depth_buffer(width*height, 1);
+		std::vector<float> depth_buffer(width*height, 0);
 		
 		// Iterate over nodes.
 		//std::cout << "Enumerating Objects..." << std::endl;
@@ -65,9 +65,9 @@ namespace we::rend {
 				
 				// Cull triangles intersecting the near plane.
 				// TODO: Delete
-				if (projected[tri.a].y <= 0) continue;
-				if (projected[tri.b].y <= 0) continue;
-				if (projected[tri.c].y <= 0) continue;
+				if (projected[tri.a].y >= 1) continue;
+				if (projected[tri.b].y >= 1) continue;
+				if (projected[tri.c].y >= 1) continue;
 				
 				//std::cout << "Culling Complete" << std::endl;
 				
@@ -213,7 +213,7 @@ namespace we::rend {
 							float ndc_depth = proj_a.y * wa + proj_b.y * wb + proj_c.y * wc;
 							
 							// Depth check
-							if (ndc_depth >= depth_buffer[y*width+x]) {
+							if (ndc_depth <= depth_buffer[y*width+x]) {
 								//std::cout << "SKIPPING (" << ndc_depth << " >= " << depth_buffer[y*width+x] << ")" << std::endl;
 								continue;
 							}
