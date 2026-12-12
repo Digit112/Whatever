@@ -10,3 +10,4 @@ docs/*
 *.jpg
 
 !assets/*
+!renders/*

@@ -15,7 +15,7 @@ using namespace we::rend;
 
 const unsigned int width = 1920;
 const unsigned int height = 1080;
-const unsigned int n_frames = 48;
+const unsigned int n_frames = 150;
 
 int main() {
 	printf("Hello Whatever!\n");
@@ -103,14 +103,14 @@ int main() {
 
 		auto start = std::chrono::steady_clock::now();
 
-		for (int f = 0; f < 67; f++) {
+		for (int f = 0; f < n_frames; f++) {
 			std::cout << "Rendering " << f << "..." << std::endl;
 
 			render(result, scene, *camera_ptr);
 			result.save_as_ppm(std::format("out/{:03d}.ppm", f));
 
-			model_ptr->rotate(Quaternion(Vector3::UP, 2*std::numbers::pi / 96));
-			model_ptr->rotate(Quaternion(Vector3::RIGHT, 2*std::numbers::pi / 96));
+			model_ptr->rotate(Quaternion(Vector3::UP, 2*std::numbers::pi / 96/2));
+			model_ptr->rotate(Quaternion(Vector3::RIGHT, 2*std::numbers::pi / 96/2));
 		}
 
 		auto end = std::chrono::steady_clock::now();
