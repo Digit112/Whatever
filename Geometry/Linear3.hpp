@@ -16,10 +16,10 @@ namespace we::geo {
 		
 		/// Construct from raw triplets of floats.
 		/// Specify the order of your data by passing ROW_MAJOR or COL_MAJOR. The default is COL_MAJOR, and do remember that this library uses column vectors.
-		Linear3(const std::array<float, 9> data);
+		Linear3(const std::array<float, 9>& data);
 		
-		Linear3(const std::array<float, 9> data, RowMajor);
-		Linear3(const std::array<float, 9> data, ColMajor);
+		Linear3(const std::array<float, 9>& data, RowMajor);
+		Linear3(const std::array<float, 9>& data, ColMajor);
 		
 		/// Construction from component vectors.
 		Linear3(const Vector3& x, const Vector3& y, const Vector3& z);

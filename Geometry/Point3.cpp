@@ -16,7 +16,7 @@ namespace we::geo {
 	// Rotation
 	void Point3::rotate(const Vector3& axis, float theta) {
 		Quaternion R(axis, theta);
-		Quaternion V(0, this->x, this->y, this->z);
+		Quaternion V(this->x, this->y, this->z, 0);
 		Quaternion result = R * V * ~R;
 		
 		this->x = result.x;

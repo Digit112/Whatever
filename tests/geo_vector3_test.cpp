@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "..\Geometry\geometry.hpp"
+#include "../Geometry/geometry.hpp"
 
 using namespace we::geo;
 

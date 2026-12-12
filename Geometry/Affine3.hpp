@@ -16,10 +16,10 @@ namespace we::geo {
 		
 		/// Construct from raw triplets of floats.
 		/// Specify the order of your data by passing ROW_MAJOR or COL_MAJOR. The default is COL_MAJOR, and do remember that this library uses column vectors.
-		Affine3(const std::array<float, 12> data);
+		Affine3(const std::array<float, 12>& data);
 		
-		Affine3(const std::array<float, 12> data, RowMajor);
-		Affine3(const std::array<float, 12> data, ColMajor);
+		Affine3(const std::array<float, 12>& data, RowMajor);
+		Affine3(const std::array<float, 12>& data, ColMajor);
 		
 		/// Implicit conversion from linear.
 		Affine3(const Linear3& basis);
@@ -35,7 +35,7 @@ namespace we::geo {
 		
 		/// Complete TRSK composition.
 		Affine3(
-			const Vector3& translation = Vector3::ZERO,
+			const Vector3& translation,
 			const Quaternion& rotation = Quaternion::IDENTITY,
 			const Vector3& scale = Vector3::ONES,
 			const Vector3& shear = Vector3::ZERO

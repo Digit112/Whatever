@@ -2,14 +2,14 @@
 namespace we::geo {
 	Affine3::Affine3() : Affine3(Affine3::INVALID) {}
 
-	Affine3::Affine3(const std::array<float, 12> d)
+	Affine3::Affine3(const std::array<float, 12>& d)
 		: Affine3(d, ROW_MAJOR) {}
 
-	Affine3::Affine3(const std::array<float, 12> d, RowMajor) {
+	Affine3::Affine3(const std::array<float, 12>& d, RowMajor) : data{} {
 		for (int i = 0; i < 12; i++) data[(i%4)*3 + (i/4)] = d[i];
 	}
 
-	Affine3::Affine3(const std::array<float, 12> d, ColMajor) {
+	Affine3::Affine3(const std::array<float, 12>& d, ColMajor) : data{} {
 		for (int i = 0; i < 12; i++) data[i] = d[i];
 	}
 
@@ -123,7 +123,8 @@ namespace we::geo {
 	}
 
 	Affine3 Affine3::inverted() const {
-		Linear3 inv_basis = basis().inverted();
+		const Linear3& cur_basis = basis();
+		const Linear3& inv_basis = cur_basis.inverted();
 		return Affine3(inv_basis, inv_basis * -offset());
 	}
 

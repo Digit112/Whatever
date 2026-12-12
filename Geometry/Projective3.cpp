@@ -1,14 +1,14 @@
 
 namespace we::geo {
 	Projective3::Projective3() : Projective3(Projective3::INVALID) {}
-	Projective3::Projective3(const std::array<float, 16> d)
+	Projective3::Projective3(const std::array<float, 16>& d)
 		: Projective3(d, ROW_MAJOR) {}
 	
-	Projective3::Projective3(const std::array<float, 16> d, RowMajor) {
+	Projective3::Projective3(const std::array<float, 16>& d, RowMajor) : data{}  {
 		for (int i = 0; i < 16; i++) data[(i%4)*4 + (i/4)] = d[i];
 	}
 	
-	Projective3::Projective3(const std::array<float, 16> d, ColMajor) {
+	Projective3::Projective3(const std::array<float, 16>& d, ColMajor) : data{}  {
 		for (int i = 0; i < 16; i++) data[i] = d[i];
 	}
 	

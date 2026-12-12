@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "..\Geometry\geometry.hpp"
+#include "../Geometry/geometry.hpp"
 
 using namespace we::geo;
 
@@ -92,7 +92,8 @@ TEST(Affine3_Matrix_Ops) {
 		 0,   0,   4, 8
 	});
 	
-	ASSERT_EQ(invertible.inverted(), Affine3({
+	Affine3 inverted_affine = invertible.inverted();
+	ASSERT_EQ(inverted_affine, Affine3({
 		 -1, -0.5,  2.5, -10.5,
 		0.2,    0, -0.8,   5.2,
 		  0,    0, 0.25,    -2

@@ -2,14 +2,14 @@
 namespace we::geo {
 	Linear3::Linear3() : Linear3(Linear3::INVALID) {}
 	
-	Linear3::Linear3(const std::array<float, 9> d)
+	Linear3::Linear3(const std::array<float, 9>& d)
 		: Linear3(d, ROW_MAJOR) {}
 	
-	Linear3::Linear3(const std::array<float, 9> d, RowMajor) {
+	Linear3::Linear3(const std::array<float, 9>& d, RowMajor) : data{}  {
 		for (int i = 0; i < 9; i++) data[(i%3)*3 + (i/3)] = d[i];
 	}
 	
-	Linear3::Linear3(const std::array<float, 9> d, ColMajor) {
+	Linear3::Linear3(const std::array<float, 9>& d, ColMajor) : data{}  {
 		for (int i = 0; i < 9; i++) data[i] = d[i];
 	}
 	
@@ -30,22 +30,22 @@ namespace we::geo {
 	// ---- Accessors and component vector operations. ---- //
 	
 	Vector3& Linear3::x()
-	{ return *reinterpret_cast<Vector3*>(data+0); }
+	{ return *std::start_lifetime_as<Vector3>(data+0); }
 	
 	const Vector3& Linear3::x() const
-	{ return *reinterpret_cast<const Vector3*>(data+0); }
+	{ return *std::start_lifetime_as<Vector3>(data+0); }
 	
 	Vector3& Linear3::y()
-	{ return *reinterpret_cast<Vector3*>(data+3); }
+	{ return *std::start_lifetime_as<Vector3>(data+3); }
 	
 	const Vector3& Linear3::y() const
-	{ return *reinterpret_cast<const Vector3*>(data+3); }
+	{ return *std::start_lifetime_as<Vector3>(data+3); }
 	
 	Vector3& Linear3::z()
-	{ return *reinterpret_cast<Vector3*>(data+6); }
+	{ return *std::start_lifetime_as<Vector3>(data+6); }
 	
 	const Vector3& Linear3::z() const
-	{ return *reinterpret_cast<const Vector3*>(data+6); }
+	{ return *std::start_lifetime_as<Vector3>(data+6); }
 	
 	// ---- Matrix Ops ---- //
 	
@@ -79,6 +79,10 @@ namespace we::geo {
 		row1 *= inv_det;
 		Vector3 row2 = cross(z(), x()) * inv_det;
 		Vector3 row3 = cross(x(), y()) * inv_det;
+
+		//std::cout << inv_det << std::endl;
+		//std::cout << x() << ", " << y() << ", " << z() << std::endl;
+		//std::cout << row1 << ", " << row2 << ", " << row3 << std::endl;
 		
 		return Linear3({
 			row1.x, row1.y, row1.z,

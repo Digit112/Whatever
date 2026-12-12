@@ -14,6 +14,8 @@ namespace we::wor {
 
 		/// Returns "Model"
 		virtual std::string get_type_str() const;
+
+		static constexpr uint16_t NO_MATERIAL = 0xFFFF;
 	};
 }
 

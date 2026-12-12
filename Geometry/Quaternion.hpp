@@ -5,7 +5,7 @@ namespace we::geo {
 	class Quaternion : public Point4 {
 	public:
 		Quaternion();
-		Quaternion(float w, float x, float y, float z);
+		Quaternion(float x, float y, float z, float w);
 		
 		/// Construct from axis and angle. Axis must be normalized!
 		Quaternion(const Vector3& axis, float theta);

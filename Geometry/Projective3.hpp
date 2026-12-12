@@ -16,10 +16,10 @@ namespace we::geo {
 		
 		/// Construct from raw floats.
 		/// Specify the order of your data by passing ROW_MAJOR or COL_MAJOR. The default is COL_MAJOR, and do remember that this library uses column vectors.
-		Projective3(const std::array<float, 16> data);
+		Projective3(const std::array<float, 16>& data);
 		
-		Projective3(const std::array<float, 16> data, RowMajor);
-		Projective3(const std::array<float, 16> data, ColMajor);
+		Projective3(const std::array<float, 16>& data, RowMajor);
+		Projective3(const std::array<float, 16>& data, ColMajor);
 		
 		/// Implcit construction from affine transform.
 		Projective3(const Affine3& affine);

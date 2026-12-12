@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "..\Geometry\geometry.hpp"
+#include "../Geometry/geometry.hpp"
 
 using namespace we::geo;
 
@@ -52,7 +52,7 @@ TEST(Projective3_Construction) {
 	
 	ASSERT_AEQ(proj, Projective3({
 		10,   -2,  0,   0,
-		 0,  1.5,  0, -15,
+		 0, -0.5,  0,  15,
 		 0, -1.5, -1,   0,
 		 0,    1,  0,   0
 	}), 0.000001);

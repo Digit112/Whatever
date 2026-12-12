@@ -17,9 +17,6 @@ namespace we::rend {
 		std::vector<Fragment> fragment_buffer(width*height);
 		std::vector<float> depth_buffer(width*height, 0);
 
-		// TODO: Delete
-		std::shared_ptr<img::Image<col::RGB>> diffuse_ptr;
-
 		// Iterate over nodes.
 		//std::cout << "Enumerating Objects..." << std::endl;
 		for (auto it = scene.begin(); it != scene.end(); ++it) {
@@ -30,7 +27,6 @@ namespace we::rend {
 			if (model_ptr == nullptr) continue;
 
 			const wor::Model& model = *model_ptr;
-			diffuse_ptr = model.diffuse; // TODO: Delete
 
 			// -------- Project Vertices -------- //
 
@@ -40,12 +36,6 @@ namespace we::rend {
 			for (const top::Vertex vert : model.mesh->vertices) {
 				//std::cout << proj_view_model << " * " << vert.xyz << " = " << proj_view_model * vert.xyz << std::endl;
 				projected.push_back(proj_view_model * vert.xyz);
-				projected.back() = geo::Point4(
-					projected.back().z,
-					projected.back().w,
-					projected.back().x,
-					projected.back().y
-				); // Swizzle! TODO: Change affine and linear to have an implicit *first* row instead of last, to avoid this.
 			}
 
 			// std::cout << "Projected Verts: " << std::endl;
@@ -186,6 +176,7 @@ namespace we::rend {
 
 							if (debug)
 								std::cout << "    Frag: " << samp << ", " << wa << ", " << wb << ", " << wc << std::endl;
+
 							if (wa < 0 || wb < 0 || wc < 0)
 								continue; // Fragment not inside the triangle.
 
@@ -235,7 +226,7 @@ namespace we::rend {
 							col::RGB     new_color  = lerp(a.color,  b.color,  c.color,  fac_a, fac_b, fac_c, depth_inv_lerp);
 
 							fragment_buffer[y*width + x] = Fragment{
-								x, y,
+								&model, 0,
 								new_xyz, new_uv,
 								new_normal,
 								new_color
@@ -249,12 +240,14 @@ namespace we::rend {
 		// Write colors
 		for (size_t x = 0; x < width; x++) {
 			for (size_t y = 0; y < height; y++) {
-				result[x, y] = fragment_buffer[y*width+x].color;
+				const Fragment& fragment = fragment_buffer[y*width+x];
+				result[x, y] = fragment.color;
 
-				if (result[x, y].r > 0 || result[x, y].g > 0 || result[x, y].b > 0) {
-					img::Image<col::RGB>& diffuse = *diffuse_ptr;
+				if (fragment.model_ptr != nullptr && fragment.material_id != wor::Model::NO_MATERIAL) {
+					const img::Image<col::RGB>& diffuse = *fragment.model_ptr->diffuse;
 
-					geo::Vector2 sample_coord = geo::Vector2(diffuse.width, diffuse.height) * geo::Vector2(fragment_buffer[y*width+x].uv);
+					// Get Sample coord from UV.
+					geo::Vector2 sample_coord = geo::Vector2(diffuse.width, diffuse.height) * geo::Vector2(fragment.uv);
 					sample_coord.x = (unsigned int) std::floor(sample_coord.x) % diffuse.width;
 					sample_coord.y = (unsigned int) std::floor(sample_coord.y) % diffuse.height;
 

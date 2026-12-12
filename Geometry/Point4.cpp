@@ -2,10 +2,10 @@
 // TODO: Implement r-value variants.
 namespace we::geo {
 	Point4::Point4() : Point4(Point4::INVALID) {}
-	Point4::Point4(float w, float x, float y, float z) : w(w), x(x), y(y), z(z) {}
+	Point4::Point4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
 	
-	Point4::Point4(const Vector4& vec) : w(vec.w), x(vec.x), y(vec.y), z(vec.z) {}
-	Point4::Point4(const Quaternion& quat) : w(quat.w), x(quat.x), y(quat.y), z(quat.z) {}
+	Point4::Point4(const Vector4& vec) : x(vec.x), y(vec.y), z(vec.z), w(vec.w) {}
+	Point4::Point4(const Quaternion& quat) : x(quat.x), y(quat.y), z(quat.z), w(quat.w) {}
 	
 	Vector4 Point4::from(const Point4& source) const
 	{ return *this - source; }
@@ -14,7 +14,7 @@ namespace we::geo {
 	{ return destination - *this; }
 	
 	float distance(const Point4& lhs, const Point4& rhs)
-	{ return std::hypot(lhs.w - rhs.w, std::hypot(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z)); }
+	{ return std::hypot(lhs.x - rhs.x, std::hypot(lhs.y - rhs.y, lhs.z - rhs.z, lhs.w - rhs.w)); }
 	
 	Point4 lerp(const Point4& lhs, const Point4& rhs, float t)
 	{ return (rhs - lhs) * t + lhs; }
@@ -23,18 +23,18 @@ namespace we::geo {
 	{ return Point4(Vector4(a) * ta + Vector4(b) * tb + Vector4(c) * tc); }
 	
 	void Point4::floor()
-	{ w = std::floor(w); x = std::floor(x); y = std::floor(y); z = std::floor(z); }
+	{ x = std::floor(x); y = std::floor(y); z = std::floor(z); w = std::floor(w); }
 	
 	void Point4::ceil()
-	{ w = std::ceil(w); x = std::ceil(x); y = std::ceil(y); z = std::ceil(z); }
+	{ x = std::ceil(x); y = std::ceil(y); z = std::ceil(z); w = std::ceil(w); }
 	
 	void Point4::round()
-	{ w = std::round(w); x = std::round(x); y = std::round(y); z = std::round(z); }
+	{ x = std::round(x); y = std::round(y); z = std::round(z); w = std::round(w); }
 	
 	// ---- Operators accepting l-values ---- //
 	// Comparison
 	bool operator== (const Point4& lhs, const Point4& rhs)
-	{ return lhs.w == rhs.w && lhs.x == rhs.x && lhs.y == rhs.y && lhs.z == rhs.z; }
+	{ return lhs.x == rhs.x && lhs.y == rhs.y && lhs.z == rhs.z && lhs.w == rhs.w; }
 	
 	bool operator!= (const Point4& lhs, const Point4& rhs)
 	{ return !(lhs == rhs); }
@@ -45,45 +45,45 @@ namespace we::geo {
 	
 	// Arithmetic
 	Vector4 operator- (const Point4& lhs, const Point4& rhs)
-	{ return Vector4(lhs.w - rhs.w, lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z); }
+	{ return Vector4(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z, lhs.w - rhs.w); }
 	
 	// Translation
 	Point4 operator+ (const Point4& lhs, const Vector4& rhs)
-	{ return Point4(lhs.w + rhs.w, lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z); }
+	{ return Point4(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z, lhs.w + rhs.w); }
 	
 	Point4 operator+ (const Vector4& lhs, const Point4& rhs)
-	{ return Point4(lhs.w + rhs.w, lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z); }
+	{ return Point4(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z, lhs.w + rhs.w); }
 	
 	Point4 operator- (const Point4& lhs, const Vector4& rhs)
-	{ return Point4(lhs.w - rhs.w, lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z); }
+	{ return Point4(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z, lhs.w - rhs.w); }
 	
 	Point4 operator- (const Vector4& lhs, const Point4& rhs)
-	{ return Point4(lhs.w - rhs.w, lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z); }
+	{ return Point4(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z, lhs.w - rhs.w); }
 	
 	// Scaling
 	Point4 operator* (const Point4& lhs, const Vector4& rhs)
-	{ return Point4(lhs.w * rhs.w, lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z); }
+	{ return Point4(lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z, lhs.w * rhs.w); }
 	
 	Point4 operator* (const Vector4& lhs, const Point4& rhs)
-	{ return Point4(lhs.w * rhs.w, lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z); }
+	{ return Point4(lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z, lhs.w * rhs.w); }
 	
 	Point4 operator/ (const Point4& lhs, const Vector4& rhs)
-	{ return Point4(lhs.w / rhs.w, lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z); }
+	{ return Point4(lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z, lhs.w / rhs.w); }
 	
 	Point4 operator/ (const Vector4& lhs, const Point4& rhs)
-	{ return Point4(lhs.w / rhs.w, lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z); }
+	{ return Point4(lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z, lhs.w / rhs.w); }
 	
 	Point4 operator* (const Point4& lhs, float rhs)
-	{ return Point4(lhs.w * rhs, lhs.x * rhs, lhs.y * rhs, lhs.z * rhs); }
+	{ return Point4(lhs.x * rhs, lhs.y * rhs, lhs.z * rhs, lhs.w * rhs); }
 	
 	Point4 operator* (float lhs, const Point4& rhs)
-	{ return Point4(lhs * rhs.w, lhs * rhs.x, lhs * rhs.y, lhs * rhs.z); }
+	{ return Point4(lhs * rhs.x, lhs * rhs.y, lhs * rhs.z, lhs * rhs.w); }
 	
 	Point4 operator/ (const Point4& lhs, float rhs)
-	{ return Point4(lhs.w / rhs, lhs.x / rhs, lhs.y / rhs, lhs.z / rhs); }
+	{ return Point4(lhs.x / rhs, lhs.y / rhs, lhs.z / rhs, lhs.w / rhs); }
 	
 	Point4 operator/ (float lhs, const Point4& rhs)
-	{ return Point4(lhs / rhs.w, lhs / rhs.x, lhs / rhs.y, lhs / rhs.z); }
+	{ return Point4(lhs / rhs.x, lhs / rhs.y, lhs / rhs.z, lhs / rhs.w); }
 	
 	// Swizzling
 	Point2 Point4::wx() const { return Point2(w, x); }
@@ -102,7 +102,7 @@ namespace we::geo {
 	
 	// String
 	std::string Point4::str() const {
-		return std::format("({}, {}, {}, {})", this->w, this->x, this->y, this->z);
+		return std::format("({}, {}, {}, {})", this->x, this->y, this->z, this->w);
 	}
 	
 	std::ostream& operator<< (std::ostream& os, const Point4& vec) {

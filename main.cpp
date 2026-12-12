@@ -15,7 +15,7 @@ using namespace we::rend;
 
 const unsigned int width = 1920;
 const unsigned int height = 1080;
-const unsigned int n_frames = 150;
+const unsigned int n_frames = 135;
 
 int main() {
 	printf("Hello Whatever!\n");
@@ -103,7 +103,7 @@ int main() {
 
 		auto start = std::chrono::steady_clock::now();
 
-		for (int f = 0; f < n_frames; f++) {
+		for (unsigned int f = 0; f < n_frames; f++) {
 			std::cout << "Rendering " << f << "..." << std::endl;
 
 			render(result, scene, *camera_ptr);

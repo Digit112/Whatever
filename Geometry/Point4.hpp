@@ -1,18 +1,18 @@
-#ifndef WE_GEO_POINT4F
-#define WE_GEO_POINT4F
+#ifndef WE_GEO_POINT4
+#define WE_GEO_POINT4
 
 #include <cmath>
 
 namespace we::geo {
 	class Point4 {
 	public:
-		float w;
 		float x;
 		float y;
 		float z;
+		float w;
 		
 		Point4();
-		Point4(float w, float x, float y, float z);
+		Point4(float x, float y, float z, float w);
 		
 		explicit Point4(const Vector4& vec);
 		explicit Point4(const Quaternion& quat);

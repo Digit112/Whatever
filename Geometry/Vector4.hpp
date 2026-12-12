@@ -11,13 +11,13 @@ namespace we::geo {
 	/// Note the arithmetic overloads use element-wise math (i.e. the multiply and division operators scale the vector).
 	class Vector4 {
 	public:
-		float w;
 		float x;
 		float y;
 		float z;
+		float w;
 		
 		Vector4();
-		Vector4(float w, float x, float y, float z);
+		Vector4(float x, float y, float z, float w);
 		
 		explicit Vector4(const Point4& vec);
 		explicit Vector4(const Quaternion& quat);

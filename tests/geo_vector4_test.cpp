@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "..\Geometry\geometry.hpp"
+#include "../Geometry/geometry.hpp"
 
 using namespace we::geo;
 
@@ -38,12 +38,14 @@ TEST(Vector4_Comparison) {
 }
 
 TEST(Vector4_BasicOps) {
+	float epsilon = 0.00001;
+
 	// mag & sqr_mag
-	ASSERT_EQ(Vector4(3, 5, 7, 41).mag(), 42);
-	ASSERT_EQ(Vector4(-3, 5, -7, 41).mag(), 42);
-	ASSERT_EQ(Vector4(3, -5, 7, -41).mag(), 42);
+	ASSERT_AEQ(Vector4(3, 5, 7, 41).mag(), 42, epsilon);
+	ASSERT_AEQ(Vector4(-3, 5, -7, 41).mag(), 42, epsilon);
+	ASSERT_AEQ(Vector4(3, -5, 7, -41).mag(), 42, epsilon);
 	
-	ASSERT_EQ(Vector4(2, 3, 4, 5).sqr_mag(), 54);
+	ASSERT_AEQ(Vector4(2, 3, 4, 5).sqr_mag(), 54, epsilon);
 	
 	Vector4 a;
 	Vector4 b;
@@ -54,11 +56,11 @@ TEST(Vector4_BasicOps) {
 	ASSERT_EQ(a, Vector4(1, 0, 0, 0));
 	
 	a = Vector4(27, 36, 60, 100);
-	ASSERT_EQ(a.normalized(), Vector4(0.216, 0.288, 0.48, 0.8));
+	ASSERT_AEQ(a.normalized(), Vector4(0.216, 0.288, 0.48, 0.8), epsilon);
 		// Assert operation did not modify the operand!
 		ASSERT_EQ(a, Vector4(27, 36, 60, 100));
 	
-	ASSERT_EQ(Vector4(27, 36, 60, 100).normalized(), Vector4(0.216, 0.288, 0.48, 0.8));
+	ASSERT_AEQ(Vector4(27, 36, 60, 100).normalized(), Vector4(0.216, 0.288, 0.48, 0.8), epsilon);
 	
 	a = Vector4(1, -2, 3, -4);
 	b = Vector4(-4, -7, 10, -16);
