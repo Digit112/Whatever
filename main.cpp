@@ -19,7 +19,7 @@ const unsigned int n_frames = 48;
 
 int main() {
 	printf("Hello Whatever!\n");
-	
+
 	{ // New Scope
 		// UV-unwrapped Cube
 		// Requires duplicate verts for correct UV wrapping.
@@ -34,7 +34,7 @@ int main() {
 			Vertex(Point3( 1, -1,  1), Point2(0, 0), RGB(170, 85,  170)),
 			Vertex(Point3( 1,  1, -1), Point2(1, 1), RGB(170, 170, 85 )),
 			Vertex(Point3( 1,  1,  1), Point2(1, 0), RGB(170, 170, 170)),
-			
+
 			// Strip spanning front, top, and back faces.
 			Vertex(Point3(-1, -1, -1), Point2(0, 0), RGB(0,   0,   0  )),
 			Vertex(Point3(-1, -1,  1), Point2(0, 1), RGB(0,   0,   255)),
@@ -45,7 +45,7 @@ int main() {
 			Vertex(Point3( 1,  1, -1), Point2(1, 1), RGB(255, 255, 0  )),
 			Vertex(Point3( 1,  1,  1), Point2(1, 0), RGB(255, 255, 255))
 		};
-		
+
 		std::vector<Triangle> tris = {
 			// Strip spanning left, bottom, and right faces.
 			Triangle(1, 3, 2),
@@ -54,7 +54,7 @@ int main() {
 			Triangle(0, 6, 4),
 			Triangle(4, 6, 7),
 			Triangle(4, 7, 5),
-			
+
 			// Strip spanning front, top, and back faces.
 			Triangle(8,  12, 9 ),
 			Triangle(9,  12, 13),
@@ -63,61 +63,64 @@ int main() {
 			Triangle(11, 15, 14),
 			Triangle(10, 11, 14)
 		};
-		
+
 		// Load texture
+		std::shared_ptr<Image<RGB>> diffuse;
 		try {
-			Image<RGB> diffuse = Image<RGB>::from_ppm("./assets/crate.ppm");
+			diffuse = std::make_shared<Image<RGB>>(std::move(
+				Image<RGB>::from_ppm("./assets/crate.ppm")
+			));
 		}
 		catch (const std::exception& e) {
 			std::cerr << "Exception: " << e.what() << "\n";
 			std::abort();
 		}
 
-		
+		// Construct mesh
 		std::shared_ptr<TriangleMesh> tmesh = std::make_shared<TriangleMesh>(verts, tris);
-		
-		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh);
+
+		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh, diffuse);
 		model1->transform = Affine3(Vector3(0, 2, 0));
-		
+
 		std::unique_ptr<Camera> camera = std::make_unique<Camera>(Affine3(Vector3(0, -4, 0)));
-		
+
 		// Create scene and add children.
 		Scene scene;
-		
+
 		Model* model_ptr = dynamic_cast<Model*>(
 			scene.root->add_child(std::move(model1))
 		);
-		
+
 		Camera* camera_ptr = dynamic_cast<Camera*>(
 			scene.root->add_child(std::move(camera))
 		);
-		
+
 		assert(model_ptr != nullptr);
 		assert(camera_ptr != nullptr);
-		
+
 		// Render
 		RenderResult result(width, height);
-		
+
 		auto start = std::chrono::steady_clock::now();
-		
+
 		for (int f = 0; f < 67; f++) {
 			std::cout << "Rendering " << f << "..." << std::endl;
-			
+
 			render(result, scene, *camera_ptr);
 			result.save_as_ppm(std::format("out/{:03d}.ppm", f));
-			
+
 			model_ptr->rotate(Quaternion(Vector3::UP, 2*std::numbers::pi / 96));
 			model_ptr->rotate(Quaternion(Vector3::RIGHT, 2*std::numbers::pi / 96));
 		}
-		
+
 		auto end = std::chrono::steady_clock::now();
-		
+
 		std::chrono::duration<double, std::milli> elapsed_ms = end - start;
 		double time_seconds = elapsed_ms.count() / 1000;
-		
+
 		std::cout << std::format("Finished in {:.4f}s ({:.2f} fps)", time_seconds, n_frames / time_seconds) << std::endl;
-		
+
 	} // Call Destructors for everything. Subsequent code won't run if there is a segfault here.
-	
+
 	printf("Goodbye!\n");
 }

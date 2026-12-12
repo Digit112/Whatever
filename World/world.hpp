@@ -3,6 +3,8 @@
 
 #include "../Geometry/geometry.hpp"
 #include "../Topology/topology.hpp"
+#include "../Imagery/imagery.hpp"
+
 
 #include <concepts>
 #include <cstddef>
@@ -16,7 +18,7 @@
 namespace we::wor {
 	class Scene;
 	class Node;
-	
+
 	class Light;
 	class Camera;
 	class Model;

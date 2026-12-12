@@ -8,10 +8,10 @@ namespace we::wor {
 	class Model : public Node {
 	public:
 		std::shared_ptr<top::TriangleMesh> mesh;
-		std::shared_ptr<img::Image<RGB>> texture;
-		
-		Model(std::shared_ptr<top::TriangleMesh> mesh);
-		
+		std::shared_ptr<img::Image<col::RGB>> diffuse;
+
+		Model(std::shared_ptr<top::TriangleMesh> mesh, std::shared_ptr<img::Image<col::RGB>> diffuse = nullptr);
+
 		/// Returns "Model"
 		virtual std::string get_type_str() const;
 	};

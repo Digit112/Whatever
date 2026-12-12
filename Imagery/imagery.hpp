@@ -1,3 +1,5 @@
+#ifndef WE_IMAGERY
+#define WE_IMAGERY
 
 #include <cctype>
 #include <fstream>
@@ -13,3 +15,4 @@ namespace we::img {
 #include "Image.hpp"
 #include "Image.cpp"
 
+#endif
