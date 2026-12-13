@@ -1,6 +1,3 @@
-#ifndef WE_IMAGERY_IMAGE
-#define WE_IMAGERY_IMAGE
-
 namespace we::img {
 	template<class T>
 	class Image {
@@ -14,12 +11,17 @@ namespace we::img {
 		Image();
 		Image(size_t width, size_t height);
 
+		/// Samples the image with UV coordinates. Coordinates are wrapped into the range [0, 1) then scaled.
+		// TODO: Add interpolation types.
+		T sample(geo::Point2 coord) const;
+
 		T& operator[] (size_t x, size_t y);
 		const T& operator[] (size_t x, size_t y) const;
+
+		T& at(size_t x, size_t y);
+		const T& at(size_t x, size_t y) const;
 	};
 
 	template <>
 	Image<col::RGB> Image<col::RGB>::from_ppm(std::string fn);
 }
-
-#endif

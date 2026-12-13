@@ -1,10 +1,13 @@
-#ifndef WE_COL
-#define WE_COL
+#include <cstdint>
 
 namespace we::col {
 	class RGB;
+
+	class XYZ;
 }
 
 #include "RGB.hpp"
+#include "RGB.cpp"
 
-#endif
+#include "XYZ.hpp"
+#include "XYZ.cpp"

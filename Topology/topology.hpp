@@ -1,8 +1,3 @@
-#ifndef WE_TOP
-#define WE_TOP
-
-#include "../Color/color.hpp"
-
 #include <cassert>
 #include <cstdint>
 #include <numbers>
@@ -24,5 +19,3 @@ namespace we::top {
 #include "Vertex.hpp"
 #include "Triangle.hpp"
 #include "TriangleMesh.hpp"
-
-#endif

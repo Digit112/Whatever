@@ -11,6 +11,7 @@ using namespace we::img;
 using namespace we::geo;
 using namespace we::top;
 using namespace we::wor;
+using namespace we::mat;
 using namespace we::rend;
 
 const unsigned int width = 1920;
@@ -64,10 +65,10 @@ int main() {
 			Triangle(10, 11, 14)
 		};
 
-		// Load texture
-		std::shared_ptr<Image<RGB>> diffuse;
+		// Load texture.
+		std::shared_ptr<Image<RGB>> diffuse_texture;
 		try {
-			diffuse = std::make_shared<Image<RGB>>(std::move(
+			diffuse_texture = std::make_shared<Image<RGB>>(std::move(
 				Image<RGB>::from_ppm("./assets/crate.ppm")
 			));
 		}
@@ -76,10 +77,16 @@ int main() {
 			std::abort();
 		}
 
+		// Construct material
+		std::shared_ptr<PhongMaterial> material = std::make_shared<PhongMaterial>(std::move(
+			PhongMaterial(diffuse_texture.get())
+		));
+
 		// Construct mesh
 		std::shared_ptr<TriangleMesh> tmesh = std::make_shared<TriangleMesh>(verts, tris);
 
-		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh, diffuse);
+		// Construct model & camera
+		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh, material);
 		model1->transform = Affine3(Vector3(0, 2, 0));
 
 		std::unique_ptr<Camera> camera = std::make_unique<Camera>(Affine3(Vector3(0, -4, 0)));

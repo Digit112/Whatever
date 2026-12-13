@@ -17,6 +17,9 @@ namespace we::rend {
 		std::vector<Fragment> fragment_buffer(width*height);
 		std::vector<float> depth_buffer(width*height, 0);
 
+		// Reduces away all objects not used for rendering and calculates all objects' global transforms.
+		FlatScene flat_scene(scene);
+
 		// Iterate over nodes.
 		//std::cout << "Enumerating Objects..." << std::endl;
 		for (auto it = scene.begin(); it != scene.end(); ++it) {
@@ -244,14 +247,32 @@ namespace we::rend {
 				result[x, y] = fragment.color;
 
 				if (fragment.model_ptr != nullptr && fragment.material_id != wor::Model::NO_MATERIAL) {
-					const img::Image<col::RGB>& diffuse = *fragment.model_ptr->diffuse;
+					const mat::Material& material = *fragment.model_ptr->material_ptrs[fragment.material_id];
 
-					// Get Sample coord from UV.
-					geo::Vector2 sample_coord = geo::Vector2(diffuse.width, diffuse.height) * geo::Vector2(fragment.uv);
-					sample_coord.x = (unsigned int) std::floor(sample_coord.x) % diffuse.width;
-					sample_coord.y = (unsigned int) std::floor(sample_coord.y) % diffuse.height;
+					// Attempt phong shading
+					const mat::PhongMaterial* phong_material_ptr = dynamic_cast<const mat::PhongMaterial*>(&material);
+					if (phong_material_ptr != nullptr) {
+						// Get Sample coord from UV.
+						geo::Point2 sample_coord = geo::Point2(
+							fragment.uv.x - std::floor(fragment.uv.x),
+							fragment.uv.y - std::floor(fragment.uv.y)
+						);
 
-					result[x, y] = diffuse[sample_coord.x, sample_coord.y];
+						// Sample textures.
+						col::RGB diffuse(phong_material_ptr->diffuse_col);
+						if (phong_material_ptr->diffuse_ptr != nullptr) diffuse = phong_material_ptr->diffuse_ptr->sample(sample_coord);
+
+						col::RGB specular(phong_material_ptr->specular_col);
+						if (phong_material_ptr->specular_ptr != nullptr) specular = phong_material_ptr->specular_ptr->sample(sample_coord);
+
+						col::RGB ambienta(phong_material_ptr->ambient_col);
+						if (phong_material_ptr->ambient_ptr != nullptr) ambienta = phong_material_ptr->ambient_ptr->sample(sample_coord);
+
+						col::XYZ normal;
+						if (phong_material_ptr->normal_ptr != nullptr) normal = phong_material_ptr->normal_ptr->sample(sample_coord);
+
+						result[x, y] = diffuse;
+					}
 				}
 			}
 		}

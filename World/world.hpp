@@ -1,11 +1,3 @@
-#ifndef WE_WOR
-#define WE_WOR
-
-#include "../Geometry/geometry.hpp"
-#include "../Topology/topology.hpp"
-#include "../Imagery/imagery.hpp"
-
-
 #include <concepts>
 #include <cstddef>
 #include <iterator>
@@ -20,6 +12,8 @@ namespace we::wor {
 	class Node;
 
 	class Light;
+	class PointLight;
+
 	class Camera;
 	class Model;
 }
@@ -31,9 +25,7 @@ namespace we::wor {
 #include "Node.cpp"
 
 #include "Light.hpp"
+#include "PointLight.hpp"
 #include "Camera.hpp"
 #include "Model.hpp"
 
-
-
-#endif

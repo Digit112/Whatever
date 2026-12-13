@@ -1,11 +1,10 @@
-#ifndef WE_IMAGERY
-#define WE_IMAGERY
-
 #include <cctype>
+#include <cstddef>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace we::img {
 	template<class T>
@@ -14,5 +13,3 @@ namespace we::img {
 
 #include "Image.hpp"
 #include "Image.cpp"
-
-#endif
