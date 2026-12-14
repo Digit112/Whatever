@@ -26,6 +26,8 @@ namespace we::wor {
 
 #include "Light.hpp"
 #include "PointLight.hpp"
+#include "PointLight.cpp"
+
 #include "Camera.hpp"
 #include "Model.hpp"
 

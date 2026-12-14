@@ -22,19 +22,14 @@ namespace we::rend {
 
 		// Iterate over nodes.
 		//std::cout << "Enumerating Objects..." << std::endl;
-		for (auto it = scene.begin(); it != scene.end(); ++it) {
-			const wor::Node& node = *it;
-
-			// Cast to model.
-			const wor::Model* model_ptr = dynamic_cast<const wor::Model*>(&node);
-			if (model_ptr == nullptr) continue;
-
-			const wor::Model& model = *model_ptr;
+		for (size_t model_i = 0; model_i < flat_scene.models.size(); ++model_i) {
+			const wor::Model& model = *flat_scene.models[model_i];
+			const geo::Affine3& model_transform = flat_scene.model_transforms[model_i];
 
 			// -------- Project Vertices -------- //
 
 			std::vector<geo::Point4> projected;
-			geo::Projective3 proj_view_model = proj_view * it.current_global_transform();
+			geo::Projective3 proj_view_model = proj_view * model_transform;
 
 			for (const top::Vertex vert : model.mesh->vertices) {
 				//std::cout << proj_view_model << " * " << vert.xyz << " = " << proj_view_model * vert.xyz << std::endl;
@@ -74,6 +69,9 @@ namespace we::rend {
 				clip_vert_buff[0] = model.mesh->vertices[tri.a];
 				clip_vert_buff[1] = model.mesh->vertices[tri.b];
 				clip_vert_buff[2] = model.mesh->vertices[tri.c];
+
+				std::cout << "Tri Vert Indices: "  << tri.a <<  ", "  << tri.b << ", " << tri.c << std::endl;
+				std::cout << "Loaded Clip Verts: " << clip_vert_buff[0].xyz << ", " << clip_vert_buff[1].xyz << ", " << clip_vert_buff[2].xyz << std::endl;
 
 				clip_proj_buff[0] = projected[tri.a];
 				clip_proj_buff[1] = projected[tri.b];
@@ -225,13 +223,35 @@ namespace we::rend {
 							// Interpolate
 							geo::Point3  new_xyz    = lerp(a.xyz,    b.xyz,    c.xyz,    fac_a, fac_b, fac_c) / depth_inv_lerp;
 							geo::Point2  new_uv     = lerp(a.uv,     b.uv,     c.uv,     fac_a, fac_b, fac_c) / depth_inv_lerp;
-							geo::Vector3 new_normal = lerp(a.normal, b.normal, c.normal, fac_a, fac_b, fac_c) / depth_inv_lerp;
 							col::RGB     new_color  = lerp(a.color,  b.color,  c.color,  fac_a, fac_b, fac_c, depth_inv_lerp);
+
+							if (x == 1000 && y == 500) {
+								std::cout << "Verts: " << a.xyz << ", " << b.xyz << ", " << c.xyz << std::endl;
+								std::cout << "Transform: " << model_transform;
+								std::cout << "Global Verts: " << model_transform * a.xyz << ", " << model_transform * b.xyz << ", " << model_transform * c.xyz << std::endl;
+							}
+
+							// Obtain fragment normal in global space.
+							geo::Vector3 new_normal;
+							switch (tri.norm_calc_method) {
+								case top::Triangle::NormCalcMethod::SMOOTH:
+								// TODO: Since it is normalized, can that division be removed?
+								new_normal = (lerp(a.normal, b.normal, c.normal, fac_a, fac_b, fac_c) / depth_inv_lerp).normalized();
+								break;
+
+								case top::Triangle::NormCalcMethod::FLAT:
+								new_normal = tri.get_normal(model.mesh->vertices);
+								break;
+
+								default:
+								assert(false);
+							}
 
 							fragment_buffer[y*width + x] = Fragment{
 								&model, 0,
-								new_xyz, new_uv,
-								new_normal,
+								model_transform * new_xyz,
+								new_uv,
+								model_transform * new_normal,
 								new_color
 							};
 						}
@@ -250,28 +270,76 @@ namespace we::rend {
 					const mat::Material& material = *fragment.model_ptr->material_ptrs[fragment.material_id];
 
 					// Attempt phong shading
-					const mat::PhongMaterial* phong_material_ptr = dynamic_cast<const mat::PhongMaterial*>(&material);
-					if (phong_material_ptr != nullptr) {
-						// Get Sample coord from UV.
-						geo::Point2 sample_coord = geo::Point2(
-							fragment.uv.x - std::floor(fragment.uv.x),
-							fragment.uv.y - std::floor(fragment.uv.y)
-						);
-
+					if (const mat::PhongMaterial* phong_material_ptr = dynamic_cast<const mat::PhongMaterial*>(&material)) {
 						// Sample textures.
 						col::RGB diffuse(phong_material_ptr->diffuse_col);
-						if (phong_material_ptr->diffuse_ptr != nullptr) diffuse = phong_material_ptr->diffuse_ptr->sample(sample_coord);
+						if (phong_material_ptr->diffuse_ptr != nullptr) diffuse = phong_material_ptr->diffuse_ptr->sample(fragment.uv);
 
 						col::RGB specular(phong_material_ptr->specular_col);
-						if (phong_material_ptr->specular_ptr != nullptr) specular = phong_material_ptr->specular_ptr->sample(sample_coord);
+						if (phong_material_ptr->specular_ptr != nullptr) specular = phong_material_ptr->specular_ptr->sample(fragment.uv);
 
-						col::RGB ambienta(phong_material_ptr->ambient_col);
-						if (phong_material_ptr->ambient_ptr != nullptr) ambienta = phong_material_ptr->ambient_ptr->sample(sample_coord);
+						col::RGB ambient(phong_material_ptr->ambient_col);
+						if (phong_material_ptr->ambient_ptr != nullptr) ambient = phong_material_ptr->ambient_ptr->sample(fragment.uv);
 
-						col::XYZ normal;
-						if (phong_material_ptr->normal_ptr != nullptr) normal = phong_material_ptr->normal_ptr->sample(sample_coord);
+						col::XYZ normal(0, 0, 0);
+						if (phong_material_ptr->normal_ptr != nullptr) normal = phong_material_ptr->normal_ptr->sample(fragment.uv);
 
-						result[x, y] = diffuse;
+						// Luminance of the surface for each color channel, in nits (cd/m^2).
+						float luminance[3] = {
+							scene.ambient_luminance * ambient.r / 255.0f,
+							scene.ambient_luminance * ambient.g / 255.0f,
+							scene.ambient_luminance * ambient.b / 255.0f,
+						};
+
+						if (x == 1000 && y == 500) {
+							std::cout << scene.ambient_luminance << ", " << (int) ambient.r << ", " << luminance[0] << std::endl;
+						}
+
+						// Perform lambertian diffuse shading with phong specular reflections.
+						for (size_t light_i = 0; light_i < flat_scene.lights.size(); light_i++) {
+							const wor::Light& light = *flat_scene.lights[light_i];
+
+							if (const wor::PointLight* point_light_ptr = dynamic_cast<const wor::PointLight*>(&light)) {
+								const wor::PointLight& point_light = *point_light_ptr;
+
+								const geo::Vector3 L = (point_light.transform.offset() - fragment.xyz).normalized();
+								const geo::Vector3 N = fragment.normal; // TODO: Apply normal map
+								const geo::Vector3 V = (camera.transform.offset() - fragment.xyz).normalized();
+
+								float diffuse_luminance  = dot(L, N) * point_light.luminous_intensity;
+
+								if (x == 1000 && y == 500) {
+									std::cout << "Light pos: " << point_light.transform.offset() << ", Frag pos: " << fragment.xyz << std::endl;
+									std::cout << "L: " << L << " . N: " << N << " = " << dot(L, N) << std::endl;
+									std::cout << "L . N: " << dot(L, N) << " . I: "<< point_light.luminous_intensity << " = " << diffuse_luminance << std::endl;
+								}
+
+								if (diffuse_luminance > 0) {
+									float specular_luminance = 0; // TODO implement
+
+									luminance[0] += diffuse_luminance * diffuse.r + specular_luminance * specular.r;
+									luminance[1] += diffuse_luminance * diffuse.g + specular_luminance * specular.g;
+									luminance[2] += diffuse_luminance * diffuse.b + specular_luminance * specular.b;
+								}
+							}
+						}
+
+						// Smooth-min the luminance and multiply by 255 to obtain the final color values.
+						luminance[0] /= scene.max_luminance;
+						luminance[1] /= scene.max_luminance;
+						luminance[2] /= scene.max_luminance;
+
+//						luminance[0] = luminance[0] - std::log(std::exp(scene.luminance_smooth_k * luminance[0]) + std::exp(scene.luminance_smooth_k)) / scene.luminance_smooth_k + 1;
+//						luminance[1] = luminance[1] - std::log(std::exp(scene.luminance_smooth_k * luminance[1]) + std::exp(scene.luminance_smooth_k)) / scene.luminance_smooth_k + 1;
+//						luminance[2] = luminance[2] - std::log(std::exp(scene.luminance_smooth_k * luminance[2]) + std::exp(scene.luminance_smooth_k)) / scene.luminance_smooth_k + 1;
+
+						col::RGB final(
+							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f),
+							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f),
+							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f)
+						);
+
+						result[x, y] = final;
 					}
 				}
 			}

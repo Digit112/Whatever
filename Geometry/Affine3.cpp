@@ -19,13 +19,13 @@ namespace we::geo {
 		basis.data[2], basis.data[5], basis.data[8], 0
 	}) {}
 
-	Affine3::Affine3(const Linear3& basis, const Vector3& offset) : Affine3({
+	Affine3::Affine3(const Linear3& basis, const Point3& offset) : Affine3({
 		basis.data[0], basis.data[3], basis.data[6], offset.x,
 		basis.data[1], basis.data[4], basis.data[7], offset.y,
 		basis.data[2], basis.data[5], basis.data[8], offset.z
 	}) {}
 
-	Affine3::Affine3(const Vector3& x, const Vector3& y, const Vector3& z, const Vector3& offset)
+	Affine3::Affine3(const Vector3& x, const Vector3& y, const Vector3& z, const Point3& offset)
 		: Affine3({
 			x.x, y.x, z.x, offset.x,
 			x.y, y.y, z.y, offset.y,
@@ -36,7 +36,7 @@ namespace we::geo {
 		: Affine3({
 		1 - 2*r.y*r.y - 2*r.z*r.z,     2*r.x*r.y - 2*r.z*r.w,     2*r.x*r.z + 2*r.y*r.w,     0,
 		    2*r.x*r.y + 2*r.z*r.w, 1 - 2*r.x*r.x - 2*r.z*r.z,     2*r.y*r.z - 2*r.x*r.w,     0,
-			2*r.x*r.z - 2*r.y*r.w,     2*r.y*r.z + 2*r.x*r.w, 1 - 2*r.x*r.x - 2*r.y*r.y,     0
+		    2*r.x*r.z - 2*r.y*r.w,     2*r.y*r.z + 2*r.x*r.w, 1 - 2*r.x*r.x - 2*r.y*r.y,     0
 	}) {}
 
 	Affine3::Affine3(
@@ -83,11 +83,11 @@ namespace we::geo {
 	const Linear3& Affine3::basis() const
 	{ return *std::start_lifetime_as<Linear3>(data+0); }
 
-	Vector3& Affine3::offset()
-	{ return *std::start_lifetime_as<Vector3>(data+9); }
+	Point3& Affine3::offset()
+	{ return *std::start_lifetime_as<Point3>(data+9); }
 
-	const Vector3& Affine3::offset() const
-	{ return *std::start_lifetime_as<Vector3>(data+9); }
+	const Point3& Affine3::offset() const
+	{ return *std::start_lifetime_as<Point3>(data+9); }
 
 	Vector3& Affine3::x()
 	{ return *std::start_lifetime_as<Vector3>(data+0); }

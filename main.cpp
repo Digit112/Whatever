@@ -79,15 +79,17 @@ int main() {
 
 		// Construct material
 		std::shared_ptr<PhongMaterial> material = std::make_shared<PhongMaterial>(std::move(
-			PhongMaterial(diffuse_texture.get())
+			PhongMaterial(diffuse_texture.get(), nullptr, diffuse_texture.get())
 		));
 
 		// Construct mesh
 		std::shared_ptr<TriangleMesh> tmesh = std::make_shared<TriangleMesh>(verts, tris);
 
-		// Construct model & camera
+		// Construct model, light, and camera nodes.
 		std::unique_ptr<Model> model1 = std::make_unique<Model>(tmesh, material);
 		model1->transform = Affine3(Vector3(0, 2, 0));
+
+		std::unique_ptr<PointLight> light = std::make_unique<PointLight>(Affine3(Vector3(2, -2, 2)), 30);
 
 		std::unique_ptr<Camera> camera = std::make_unique<Camera>(Affine3(Vector3(0, -4, 0)));
 
@@ -98,11 +100,16 @@ int main() {
 			scene.root->add_child(std::move(model1))
 		);
 
+		Light* light_ptr = dynamic_cast<Light*>(
+			scene.root->add_child(std::move(light))
+		);
+
 		Camera* camera_ptr = dynamic_cast<Camera*>(
 			scene.root->add_child(std::move(camera))
 		);
 
 		assert(model_ptr != nullptr);
+		assert(light_ptr != nullptr);
 		assert(camera_ptr != nullptr);
 
 		// Render

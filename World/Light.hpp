@@ -4,9 +4,12 @@
 namespace we::wor {
 	/// Polymorphic base class in
 	class Light : public Node {
+	protected:
+		Light(geo::Affine3 affine, float luminous_intensity, col::RGB color);
+
 	public:
-		/// Watts of energy emitted in the form of light.
-		float power;
+		/// Luminous intensity of the light source, measured in Candelas (cd).
+		float luminous_intensity;
 
 		/// Color of the light. Each channel acts to multiply the power of the light.
 		col::RGB color;
