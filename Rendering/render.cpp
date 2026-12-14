@@ -70,8 +70,8 @@ namespace we::rend {
 				clip_vert_buff[1] = model.mesh->vertices[tri.b];
 				clip_vert_buff[2] = model.mesh->vertices[tri.c];
 
-				std::cout << "Tri Vert Indices: "  << tri.a <<  ", "  << tri.b << ", " << tri.c << std::endl;
-				std::cout << "Loaded Clip Verts: " << clip_vert_buff[0].xyz << ", " << clip_vert_buff[1].xyz << ", " << clip_vert_buff[2].xyz << std::endl;
+				//std::cout << "Tri Vert Indices: "  << tri.a <<  ", "  << tri.b << ", " << tri.c << std::endl;
+				//std::cout << "Loaded Clip Verts: " << clip_vert_buff[0].xyz << ", " << clip_vert_buff[1].xyz << ", " << clip_vert_buff[2].xyz << std::endl;
 
 				clip_proj_buff[0] = projected[tri.a];
 				clip_proj_buff[1] = projected[tri.b];
@@ -216,11 +216,11 @@ namespace we::rend {
 							geo::Point2  new_uv     = lerp(a.uv,     b.uv,     c.uv,     fac_a, fac_b, fac_c) / depth_inv_lerp;
 							col::RGB     new_color  = lerp(a.color,  b.color,  c.color,  fac_a, fac_b, fac_c, depth_inv_lerp);
 
-							if (x == 1000 && y == 500) {
-								std::cout << "Verts: " << a.xyz << ", " << b.xyz << ", " << c.xyz << std::endl;
-								std::cout << "Transform: " << model_transform;
-								std::cout << "Global Verts: " << model_transform * a.xyz << ", " << model_transform * b.xyz << ", " << model_transform * c.xyz << std::endl;
-							}
+							// if (x == 1000 && y == 500) {
+								// std::cout << "Verts: " << a.xyz << ", " << b.xyz << ", " << c.xyz << std::endl;
+								// std::cout << "Transform: " << model_transform;
+								// std::cout << "Global Verts: " << model_transform * a.xyz << ", " << model_transform * b.xyz << ", " << model_transform * c.xyz << std::endl;
+							// }
 
 							// Obtain fragment normal in global space.
 							geo::Vector3 new_normal;
@@ -238,9 +238,9 @@ namespace we::rend {
 								assert(false);
 							}
 
-							if (x == 1000 && y == 500) {
-								std::cout << "Local Normal: " << new_normal << ", " << "Global Normal: " << model_transform.basis() * new_normal << std::endl;
-							}
+							// if (x == 1000 && y == 500) {
+								// std::cout << "Local Normal: " << new_normal << ", " << "Global Normal: " << model_transform.basis() * new_normal << std::endl;
+							// }
 
 							fragment_buffer[y*width + x] = Fragment{
 								&model, 0,
@@ -302,11 +302,11 @@ namespace we::rend {
 
 								float diffuse_luminance  = dot(L, N) * point_light.luminous_intensity / light_sqr_distance;
 
-								if (x == 1000 && y == 500) {
-									std::cout << "Light pos: " << point_light.transform.offset() << ", Frag pos: " << fragment.xyz << std::endl;
-									std::cout << "L: " << L << " . N: " << N << " = " << dot(L, N) << std::endl;
-									std::cout << "L . N: " << dot(L, N) << " . I: "<< point_light.luminous_intensity << " = " << diffuse_luminance << std::endl;
-								}
+								// if (x == 1000 && y == 500) {
+									// std::cout << "Light pos: " << point_light.transform.offset() << ", Frag pos: " << fragment.xyz << std::endl;
+									// std::cout << "L: " << L << " . N: " << N << " = " << dot(L, N) << std::endl;
+									// std::cout << "L . N: " << dot(L, N) << " . I: "<< point_light.luminous_intensity << " = " << diffuse_luminance << std::endl;
+								// }
 
 								if (diffuse_luminance > 0) {
 									float specular_luminance = 0; // TODO implement
@@ -315,9 +315,9 @@ namespace we::rend {
 									luminance[1] += diffuse_luminance * diffuse.g + specular_luminance * specular.g;
 									luminance[2] += diffuse_luminance * diffuse.b + specular_luminance * specular.b;
 
-									if (x == 1000 && y == 500) {
-										std::cout << "Luminance: " << luminance[0] << ", " << luminance[1] << ", " << luminance[2] << std::endl;
-									}
+									// if (x == 1000 && y == 500) {
+										// std::cout << "Luminance: " << luminance[0] << ", " << luminance[1] << ", " << luminance[2] << std::endl;
+									// }
 								}
 							}
 						}

@@ -12,6 +12,21 @@ namespace we::top {
 		).normalized();
 	}
 	
+	geo::Linear3 Triangle::get_raw_TBN(const std::vector<Vertex>& vertices) const {
+		geo::Linear3 result(
+			geo::Vector3::ZERO,
+			geo::Vector3::ZERO,
+			get_normal(vertices)
+		);
+		
+		geo::Vector2 st1 = vertices[b].uv - vertices[a].uv;
+		geo::Vector2 st2 = vertices[c].uv - vertices[a].uv;
+		
+		float det = st1.x*st2.y - st2.x*st1.y;
+		
+		return result;
+	}
+	
 	float Triangle::get_area(const std::vector<Vertex>& vertices) const {
 		return geo::cross(
 			vertices[b].xyz - vertices[a].xyz,

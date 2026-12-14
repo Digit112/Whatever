@@ -32,6 +32,11 @@ namespace we::top {
 		/// Returns the normal.
 		/// Vertices are ordered counter-clockwise, so if you curl your right-hand fingers through vertices a -> b -> c, your thumb points in the direction of the normal.
 		geo::Vector3 get_normal(const std::vector<Vertex>& vertices) const;
+		
+		/// Returns the un-orthonormalized tangent-bitangent-normal basis.
+		/// The x and y axes represent the directions in object space which, when traveled,
+		/// correspond to stepping along the supplied texture's u and v axes.
+		geo::Linear3 get_raw_TBN(const std::vector<Vertex>& vertices) const;
 
 		/// Returns the area of this triangle.
 		float get_area(const std::vector<Vertex>& vertices) const;
