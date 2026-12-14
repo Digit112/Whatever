@@ -140,18 +140,9 @@ namespace we::rend {
 
 					//std::cout << "  Shard signed area: " << tri_shard_sarea << std::endl;
 
-					// Enforce counter-clockwise winding.
-					// Necessary for tiebreaking.
-					if (tri_shard_sarea < 0) {
-						std::swap(sp_b, sp_c);
-						std::swap(proj_b, proj_c);
-						std::swap(b, c);
-						tri_shard_sarea = -tri_shard_sarea;
-					}
-
 					// If the shard is too small to perform detection, skip it.
-					// Note the area is measured in pixels so the epsilon should never need to change.
-					if (tri_shard_sarea < 1E-3)
+					// Note the area is measured in half-pixels so the epsilon should never need to change.
+					if (std::abs(tri_shard_sarea) < 1E-3)
 						continue;
 
 					float wa, wb, wc = 1.0f/3;
@@ -186,19 +177,19 @@ namespace we::rend {
 							// With counter-clockwise winding, do not rasterize any pixel which lays on an edge traveling eastward or northward.
 							// TODO: Pull out into a function and test this godforsaken gibberish.
 							if (wa == 0) {
-								float dx = sp_c.x - sp_b.x;
-								float dy = sp_c.y - sp_b.y;
+								float dx = sp_c.x - sp_b.x * (int) (tri_shard_sarea < 0);
+								float dy = sp_c.y - sp_b.y * (int) (tri_shard_sarea < 0);
 								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
 							}
 
 							if (wb == 0) {
-								float dx = sp_a.x - sp_c.x;
-								float dy = sp_a.y - sp_c.y;
+								float dx = sp_a.x - sp_c.x * (int) (tri_shard_sarea < 0);
+								float dy = sp_a.y - sp_c.y * (int) (tri_shard_sarea < 0);
 								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
 							}
 							if (wc == 0) {
-								float dx = sp_b.x - sp_a.x;
-								float dy = sp_b.y - sp_a.y;
+								float dx = sp_b.x - sp_a.x * (int) (tri_shard_sarea < 0);
+								float dy = sp_b.y - sp_a.y * (int) (tri_shard_sarea < 0);
 								if (!(dy > 0 || (dy == 0 && dx < 0))) continue;
 							}
 
@@ -247,11 +238,15 @@ namespace we::rend {
 								assert(false);
 							}
 
+							if (x == 1000 && y == 500) {
+								std::cout << "Local Normal: " << new_normal << ", " << "Global Normal: " << model_transform.basis() * new_normal << std::endl;
+							}
+
 							fragment_buffer[y*width + x] = Fragment{
 								&model, 0,
 								model_transform * new_xyz,
 								new_uv,
-								model_transform * new_normal,
+								model_transform.basis() * new_normal,
 								new_color
 							};
 						}
@@ -291,10 +286,6 @@ namespace we::rend {
 							scene.ambient_luminance * ambient.b / 255.0f,
 						};
 
-						if (x == 1000 && y == 500) {
-							std::cout << scene.ambient_luminance << ", " << (int) ambient.r << ", " << luminance[0] << std::endl;
-						}
-
 						// Perform lambertian diffuse shading with phong specular reflections.
 						for (size_t light_i = 0; light_i < flat_scene.lights.size(); light_i++) {
 							const wor::Light& light = *flat_scene.lights[light_i];
@@ -302,11 +293,14 @@ namespace we::rend {
 							if (const wor::PointLight* point_light_ptr = dynamic_cast<const wor::PointLight*>(&light)) {
 								const wor::PointLight& point_light = *point_light_ptr;
 
-								const geo::Vector3 L = (point_light.transform.offset() - fragment.xyz).normalized();
+								      geo::Vector3 L = point_light.transform.offset() - fragment.xyz;
+								float light_sqr_distance = L.sqr_mag();
+								L.normalize();
+
 								const geo::Vector3 N = fragment.normal; // TODO: Apply normal map
 								const geo::Vector3 V = (camera.transform.offset() - fragment.xyz).normalized();
 
-								float diffuse_luminance  = dot(L, N) * point_light.luminous_intensity;
+								float diffuse_luminance  = dot(L, N) * point_light.luminous_intensity / light_sqr_distance;
 
 								if (x == 1000 && y == 500) {
 									std::cout << "Light pos: " << point_light.transform.offset() << ", Frag pos: " << fragment.xyz << std::endl;
@@ -320,6 +314,10 @@ namespace we::rend {
 									luminance[0] += diffuse_luminance * diffuse.r + specular_luminance * specular.r;
 									luminance[1] += diffuse_luminance * diffuse.g + specular_luminance * specular.g;
 									luminance[2] += diffuse_luminance * diffuse.b + specular_luminance * specular.b;
+
+									if (x == 1000 && y == 500) {
+										std::cout << "Luminance: " << luminance[0] << ", " << luminance[1] << ", " << luminance[2] << std::endl;
+									}
 								}
 							}
 						}
@@ -335,8 +333,8 @@ namespace we::rend {
 
 						col::RGB final(
 							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f),
-							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f),
-							(uint8_t) std::max(std::min(luminance[0] * 256, 255.0f), 0.0f)
+							(uint8_t) std::max(std::min(luminance[1] * 256, 255.0f), 0.0f),
+							(uint8_t) std::max(std::min(luminance[2] * 256, 255.0f), 0.0f)
 						);
 
 						result[x, y] = final;
