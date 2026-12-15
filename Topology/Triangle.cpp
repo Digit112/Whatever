@@ -40,6 +40,10 @@ namespace we::top {
 		return result;
 	}
 
+	geo::Linear3 Triangle::get_TBN(const std::vector<Vertex>& vertices) const {
+		return get_raw_TBN(vertices).orthonormalized();
+	}
+
 	float Triangle::get_area(const std::vector<Vertex>& vertices) const {
 		return geo::cross(
 			vertices[b].xyz - vertices[a].xyz,
