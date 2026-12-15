@@ -58,6 +58,32 @@ namespace we::geo {
 		/// If the matrix is non-invertable, returns Linear3::INVALID.
 		Linear3 inverted() const;
 		
+		/// Returns a pure rotation + scale matrix by applying Gram-Schmidt process.
+		/// Does not normalize the result.
+		/// Preserves the z column but not necessarily x or y.
+		Linear3 orthogonalized() const;
+		Linear3 orthogonalized() &&;
+		
+		/// Returns a copy of this matrix with each column vector normalized.
+		Linear3 normalized() const;
+		Linear3 normalized() &&;
+		
+		/// Returns a pure rotation matrix by applying Gram-Schmidt orthonormalization to this matrix.
+		/// Preserves the z column vector direction but not necessarily x or y.
+		Linear3 orthonormalized() const;
+		Linear3 orthonormalized() &&;
+		
+		/// Applies the Gram-Schmidt process to ensure all column vectors are at right-angles.
+		/// Does not normalize the resulting vectors.
+		void orthogonalize();
+		
+		/// Normalizes the column vectors of this matrix.
+		void normalize();
+		
+		/// Converts this matrix to a pure rotation matrix using the Gram-Schmidt process and normalizing the result.
+		/// Preserves the z column vector direction but not necessarily x or y.
+		void orthonormalize();
+		
 		/// Returns true if the matrix's upper-left 3x3 linear matrix is orthogonal.
 		/// Ensures the column vectors are orthagonal (90 degrees apart) by checking the dot product of each pair of vectors is 0 within the given margin for error.
 		/// This is not the same as being orthonormal, which is a stronger requirement.

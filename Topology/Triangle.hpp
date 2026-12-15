@@ -37,6 +37,11 @@ namespace we::top {
 		/// The x and y axes represent the directions in object space which, when traveled,
 		/// correspond to stepping along the supplied texture's u and v axes.
 		geo::Linear3 get_raw_TBN(const std::vector<Vertex>& vertices) const;
+		
+		/// Returns the orthonormalized tangent-bitangent-normal basis.
+		/// unlike get_raw_TBN(), this returns a pure rotation matrix.
+		/// Uses gram-schmidt orthonormalization.
+		geo::Linear3 get_TBN(const std::vector<Vertex>& vertices) const;
 
 		/// Returns the area of this triangle.
 		float get_area(const std::vector<Vertex>& vertices) const;

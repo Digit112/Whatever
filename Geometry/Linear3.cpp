@@ -90,7 +90,57 @@ namespace we::geo {
 			row3.x, row3.y, row3.z
 		});
 	}
+
+	Linear3 Linear3::orthogonalized() const {
+		Linear3 copy(*this);
+		copy.orthogonalize();
+		return copy;
+	}
+
+	Linear3 Linear3::orthogonalized() && {
+		orthogonalize();
+		return *this;
+	}
+
+	Linear3 Linear3::normalized() const {
+		Linear3 copy(*this);
+		copy.normalize();
+		return copy;
+	}
+
+	Linear3 Linear3::normalized() && {
+		normalize();
+		return *this;
+	}
+
+	Linear3 Linear3::orthonormalized() const {
+		Linear3 copy(*this);
+		copy.orthonormalize();
+		return copy;
+	}
+
+	Linear3 Linear3::orthonormalized() && {
+		orthonormalize();
+		return *this;
+	}
 	
+	void Linear3::orthogonalize() {
+		x() = x() - dot(x(), z()) * z() / z().sqr_mag();
+		y() = y() - dot(y(), z()) * z() / z().sqr_mag();
+		y() = y() - dot(y(), x()) * x() / x().sqr_mag();
+	}
+	
+	void Linear3::normalize() {
+		x().normalize();
+		y().normalize();
+		z().normalize();
+	}
+	
+	void Linear3::orthonormalize() {
+		(*this).orthogonalize();
+		(*this).normalize();
+	}
+
 	bool Linear3::is_orthogonal(float epsilon) const {
 		return std::abs(dot(x(), y())) < epsilon && std::abs(dot(y(), z())) < epsilon && std::abs(dot(x(), z())) < epsilon;
 	}
