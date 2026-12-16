@@ -131,7 +131,7 @@ int main() {
 		RenderResult result(width, height);
 
 		auto start = std::chrono::steady_clock::now();
-		
+
 		float yaw = 0.0f;
 		float pitch = 0.0f;
 
@@ -140,7 +140,7 @@ int main() {
 
 			render(result, scene, *camera_ptr);
 			result.save_as_ppm(std::format("out/{:03d}.ppm", f));
-			
+
 			yaw += 2*std::numbers::pi / n_frames;
 			pitch += 2*std::numbers::pi / n_frames;
 

@@ -9,5 +9,7 @@ docs/*
 *.png
 *.jpg
 
+callgrind.out.*
+
 !assets/**
 !renders/**
