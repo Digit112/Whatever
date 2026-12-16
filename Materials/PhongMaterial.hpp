@@ -26,7 +26,7 @@ namespace we::mat {
 
 		PhongMaterial(
 			img::Image<col::RGB>* diffuse_ptr = nullptr,
-			img::Image<col::L>* specular_ptr = nullptr,
+			img::Image<col::RGB>* specular_ptr = nullptr,
 			img::Image<col::RGB>* ambient_ptr = nullptr,
 			img::Image<col::XYZ>* normal_ptr = nullptr
 		);

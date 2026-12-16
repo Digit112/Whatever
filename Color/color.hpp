@@ -8,10 +8,9 @@ namespace we::col {
 }
 
 #include "RGB.hpp"
-#include "RGB.cpp"
-
 #include "XYZ.hpp"
-#include "XYZ.cpp"
-
 #include "L.hpp"
+
+#include "RGB.cpp"
+#include "XYZ.cpp"
 #include "L.cpp"

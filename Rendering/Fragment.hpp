@@ -16,9 +16,9 @@ namespace we::rend {
 		/// Interpolated UV coordinate.
 		geo::Point2 uv;
 
-		/// Interpolated normal.
-		/// Based on object's normal interpolation settings.
-		geo::Vector3 normal;
+		/// The world-space tangent-bitangent-normal basis of the surface under this fragment.
+		/// Based on object's tangent-space interpolation settings.
+		geo::Linear3 TBN;
 
 		/// Interpolated color.
 		col::RGB color;
@@ -30,7 +30,7 @@ namespace we::rend {
 			uint16_t material_id,
 			geo::Point3 xyz,
 			geo::Point2 uv,
-			geo::Vector3 normal,
+			geo::Linear3 TBN,
 			col::RGB color
 		);
 	};

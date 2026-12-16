@@ -10,6 +10,10 @@ namespace we::img {
 
 		Image();
 		Image(size_t width, size_t height);
+		
+		// Allow explicit interconversion between image subclasses, where an implementation exists.
+		template<class otherType>
+		Image(const Image<otherType>&) = delete;
 
 		/// Samples the image with UV coordinates. Coordinates are wrapped into the range [0, 1) then scaled.
 		// TODO: Add interpolation types.
@@ -21,6 +25,32 @@ namespace we::img {
 		T& at(size_t x, size_t y);
 		const T& at(size_t x, size_t y) const;
 	};
+
+	// ---- Interconversion ---- //
+
+	template <> template <>
+	Image<col::XYZ>::Image(const Image<col::RGB>& other)
+		: Image(other.width, other.height)
+	{
+		for (size_t x = 0; x < other.width; x++) {
+			for (size_t y = 0; y < other.height; y++) {
+				at(x, y) = (col::XYZ) other.at(x, y);
+			}
+		}
+	}
+
+	template <> template <>
+	Image<col::L  >::Image(const Image<col::RGB>& other)
+		: Image(other.width, other.height)
+	{
+		for (size_t x = 0; x < other.width; x++) {
+			for (size_t y = 0; y < other.height; y++) {
+				at(x, y) = other.at(x, y).average();
+			}
+		}
+	}
+
+	// ---- Load from file ---- //
 
 	template <>
 	Image<col::RGB> Image<col::RGB>::from_ppm(std::string fn);

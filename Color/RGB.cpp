@@ -1,5 +1,15 @@
 
 namespace we::col {
+	RGB::RGB(XYZ other) {
+		r = other.x;
+		g = other.y;
+		b = other.z;
+	}
+	
+	float RGB::average() const {
+		return (r + g + b) / 3.0f;
+	}
+	
 	RGB lerp(const RGB& lhs, const RGB& rhs, float t) {
 		return RGB(
 			(uint8_t) ((rhs.r - lhs.r) * t + lhs.r),
@@ -14,6 +24,15 @@ namespace we::col {
 			(uint8_t) ((a.g * ta + b.g * tb + c.g * tc) / denominator),
 			(uint8_t) ((a.b * ta + b.b * tb + c.b * tc) / denominator)
 		);
+	}
+	
+	// String
+	std::string RGB::str() const {
+		return std::format("({}, {}, {})", this->r, this->g, this->b);
+	}
+	
+	std::ostream& operator<< (std::ostream& os, const RGB& rgb) {
+		return os << rgb.str();
 	}
 
 	const RGB RGB::BLACK{0,   0,   0};

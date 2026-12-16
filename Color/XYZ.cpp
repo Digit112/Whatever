@@ -1,5 +1,15 @@
 
 namespace we::col {
+	XYZ::XYZ(RGB other) {
+		x = other.r;
+		y = other.g;
+		z = other.b;
+	}
+	
+	float XYZ::average() const {
+		return (x + y + z) / 3.0f;
+	}
+	
 	XYZ lerp(const XYZ& lhs, const XYZ& rhs, float t) {
 		return XYZ(
 			(uint8_t) ((rhs.x - lhs.x) * t + lhs.x),
@@ -14,5 +24,14 @@ namespace we::col {
 			(uint8_t) ((a.y * ta + b.y * tb + c.y * tc) / denominator),
 			(uint8_t) ((a.z * ta + b.z * tb + c.z * tc) / denominator)
 		);
+	}
+	
+	// String
+	std::string XYZ::str() const {
+		return std::format("({}, {}, {})", this->x, this->y, this->z);
+	}
+	
+	std::ostream& operator<< (std::ostream& os, const XYZ& xyz) {
+		return os << xyz.str();
 	}
 }

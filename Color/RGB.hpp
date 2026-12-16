@@ -10,6 +10,11 @@ namespace we {
 
 			RGB() : r(0), g(0), b(0) {}
 			RGB(uint8_t r, uint8_t g, uint8_t b) : r(r), g(g), b(b) {}
+			
+			explicit RGB(XYZ other);
+			
+			/// Gets the average of the three color channels from 0 to 255.
+			float average() const;
 
 			/// Interpolate between two colors
 			friend RGB lerp(const RGB& lhs, const RGB& rhs, float t);
@@ -18,6 +23,11 @@ namespace we {
 			/// Supply three colors and their weights.
 			/// Supply a denominator to divide the final result by.
 			friend RGB lerp(const RGB& a, const RGB& b, const RGB& d, float ta, float tb, float tc, float denominator);
+		
+			// Strings.
+			/// Obtain string representation.
+			std::string str() const;
+			friend std::ostream& operator<< (std::ostream& os, const RGB& rgb);
 
 			// RGB defs
 			static const RGB BLACK;

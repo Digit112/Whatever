@@ -50,7 +50,7 @@ namespace we::rend {
 
 			int num_clip_verts = 3;
 			for (const top::Triangle tri : model.mesh->triangles) {
-				//std::cout << "Triangle: " << tri.a << ", " << tri.b << ", " << tri.c << std::endl;
+				std::cout << "Triangle: " << tri.a << ", " << tri.b << ", " << tri.c << std::endl;
 				//std::cout << "Points: " << projected[tri.a] << ", " << projected[tri.b] << ", " << projected[tri.c] << std::endl;
 
 				// -------- Culling -------- //
@@ -154,7 +154,7 @@ namespace we::rend {
 					sp_bounds.end = sp_bounds.end + geo::Vector2(1, 1); // Far boundaries are exclusive.
 					sp_bounds = intersect(sp_bounds, screen_bounds);
 
-					//std::cout << "  Bounds: " << sp_bounds.start << ", " << sp_bounds.end << std::endl;
+					std::cout << "  Bounds: " << sp_bounds.start << ", " << sp_bounds.end << std::endl;
 
 					// Iterate over bounding box.
 					// Each iteration may produce a fragment.
@@ -223,15 +223,20 @@ namespace we::rend {
 							// }
 
 							// Obtain fragment normal in global space.
-							geo::Vector3 new_normal;
+							geo::Linear3 raw_TBN;
 							switch (tri.norm_calc_method) {
 								case top::Triangle::NormCalcMethod::SMOOTH:
 								// TODO: Since it is normalized, can that division be removed?
-								new_normal = (lerp(a.normal, b.normal, c.normal, fac_a, fac_b, fac_c) / depth_inv_lerp).normalized();
+								raw_TBN = geo::Linear3(
+									lerp(a.normal, b.normal, c.normal, fac_a, fac_b, fac_c) / depth_inv_lerp,
+									geo::Vector3::ZERO, // TODO: Add TBN to vertices.
+									geo::Vector3::ZERO
+								);
+								raw_TBN.normalize();
 								break;
 
 								case top::Triangle::NormCalcMethod::FLAT:
-								new_normal = tri.get_normal(model.mesh->vertices);
+								raw_TBN = tri.get_raw_TBN(model.mesh->vertices);
 								break;
 
 								default:
@@ -239,21 +244,27 @@ namespace we::rend {
 							}
 
 							// if (x == 1000 && y == 500) {
-								// std::cout << "Local Normal: " << new_normal << ", " << "Global Normal: " << model_transform.basis() * new_normal << std::endl;
+								// std::cout << "Local TBN: " << raw_TBN << ", " << "Global TBN: " << model_transform.basis() * raw_TBN << std::endl;
 							// }
 
 							fragment_buffer[y*width + x] = Fragment{
 								&model, 0,
 								model_transform * new_xyz,
 								new_uv,
-								model_transform.basis() * new_normal,
+								model_transform.basis() * raw_TBN,
 								new_color
 							};
 						}
 					}
+
+					std::cout << "Shard Completed." << std::endl;
 				}
+
+				std::cout << "Triangle Completed." << std::endl;
 			}
 		}
+
+		std::cout << "Writing Colors" << std::endl;
 
 		// Write colors
 		for (size_t x = 0; x < width; x++) {
@@ -276,8 +287,8 @@ namespace we::rend {
 						col::RGB ambient(phong_material_ptr->ambient_col);
 						if (phong_material_ptr->ambient_ptr != nullptr) ambient = phong_material_ptr->ambient_ptr->sample(fragment.uv);
 
-						col::XYZ normal(0, 0, 0);
-						if (phong_material_ptr->normal_ptr != nullptr) normal = phong_material_ptr->normal_ptr->sample(fragment.uv);
+						col::XYZ normal_col(0, 0, 255);
+						if (phong_material_ptr->normal_ptr != nullptr) normal_col = phong_material_ptr->normal_ptr->sample(fragment.uv);
 
 						// Luminance of the surface for each color channel, in nits (cd/m^2).
 						float luminance[3] = {
@@ -293,11 +304,39 @@ namespace we::rend {
 							if (const wor::PointLight* point_light_ptr = dynamic_cast<const wor::PointLight*>(&light)) {
 								const wor::PointLight& point_light = *point_light_ptr;
 
-								      geo::Vector3 L = point_light.transform.offset() - fragment.xyz;
+								geo::Vector3 L = point_light.transform.offset() - fragment.xyz;
 								float light_sqr_distance = L.sqr_mag();
-								L.normalize();
+								
+								if (light_sqr_distance > 0.0001) {
+									L.normalize();
+								}
+								else {
+									// Clamp light distance to avoid division by zero.
+									light_sqr_distance = 0.0001;
+									L = fragment.TBN.z().normalized();
+								}
 
-								const geo::Vector3 N = fragment.normal; // TODO: Apply normal map
+								// Calculate final world-space normal for lighting purposes.
+								geo::Vector3 N;
+								if (phong_material_ptr->normal_ptr != nullptr) {
+									geo::Vector3 tangent_space_normal(
+										normal_col.x /  128.0f - 1,
+										normal_col.y / -128.0f + 1,
+										normal_col.z /  128.0f - 1
+									);
+									tangent_space_normal.normalize();
+									
+									// if (x == 1000 && y == 500) {
+										// std::cout << "TBN Basis:" << fragment.TBN;
+										// std::cout << "Frag: " << fragment.TBN.z() << ", Map: " << fragment.TBN * tangent_space_normal << " From Tangent: " << normal << " From Color: " << normal_col << " At position: " << fragment.uv << std::endl;
+									// }
+									
+									N = lerp(fragment.TBN.z(), fragment.TBN * tangent_space_normal, 0.8);
+								}
+								else {
+									N = fragment.TBN.z();
+								}
+								
 								const geo::Vector3 V = (camera.transform.offset() - fragment.xyz).normalized();
 
 								float diffuse_luminance  = dot(L, N) * point_light.luminous_intensity / light_sqr_distance;
@@ -320,7 +359,11 @@ namespace we::rend {
 									// }
 								}
 							}
+							
+							//std::cout << "Lighting Complete." << std::endl;
 						}
+						
+						//std::cout << "Illumination Assignment." << std::endl;
 
 						// Smooth-min the luminance and multiply by 255 to obtain the final color values.
 						luminance[0] /= scene.max_luminance;
@@ -338,9 +381,13 @@ namespace we::rend {
 						);
 
 						result[x, y] = final;
+						
+						//std::cout << "Color written." << std::endl;
 					}
 				}
-			}
+			} // end for loop
 		}
+
+		std::cout << "Render Complete." << std::endl;
 	}
 }

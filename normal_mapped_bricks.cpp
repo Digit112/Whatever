@@ -14,9 +14,9 @@ using namespace we::wor;
 using namespace we::mat;
 using namespace we::rend;
 
-const unsigned int width = 1920;
-const unsigned int height = 1080;
-const unsigned int n_frames = 135;
+const unsigned int width = 1920*2;
+const unsigned int height = 1080*2;
+const unsigned int n_frames = 360;
 
 int main() {
 	printf("Hello Whatever!\n");
@@ -67,19 +67,19 @@ int main() {
 
 		// Load textures.
 		std::shared_ptr<Image<RGB>> diffuse_texture;
-		std::shared_ptr<Image<L>> roughness_texture;
+		std::shared_ptr<Image<RGB>> roughness_texture;
 		std::shared_ptr<Image<XYZ>> normal_texture;
 		try {
 			diffuse_texture = std::make_shared<Image<RGB>>(std::move(
-				Image<RGB>::from_ppm("./assets/crate.ppm")
+				Image<RGB>::from_ppm("./assets/Bricks097_1K-JPG/Bricks097_1K-JPG_Color.ppm")
 			));
 
-			roughness_texture = std::make_shared<Image<L>>(std::move(
-				Image<L>::from_ppm("./assets/crate.ppm")
+			roughness_texture = std::make_shared<Image<RGB>>(std::move(
+				Image<RGB>::from_ppm("./assets/Bricks097_1K-JPG/Bricks097_1K-JPG_Roughness.ppm")
 			));
 
 			normal_texture = std::make_shared<Image<XYZ>>(std::move(
-				Image<XYZ>::from_ppm("./assets/crate.ppm")
+				Image<XYZ>::from_ppm("./assets/Bricks097_1K-JPG/Bricks097_1K-JPG_Normal.ppm")
 			));
 		}
 		catch (const std::exception& e) {
@@ -93,7 +93,7 @@ int main() {
 				diffuse_texture.get(),
 				roughness_texture.get(),
 				diffuse_texture.get(),
-				normal_texture.get()
+				nullptr //normal_texture.get()
 			)
 		));
 
@@ -131,15 +131,22 @@ int main() {
 		RenderResult result(width, height);
 
 		auto start = std::chrono::steady_clock::now();
+		
+		float yaw = 0.0f;
+		float pitch = 0.0f;
 
 		for (unsigned int f = 0; f < n_frames; f++) {
 			std::cout << "Rendering " << f << "..." << std::endl;
 
 			render(result, scene, *camera_ptr);
 			result.save_as_ppm(std::format("out/{:03d}.ppm", f));
+			
+			yaw += 2*std::numbers::pi / n_frames;
+			pitch += 2*std::numbers::pi / n_frames;
 
-			model_ptr->rotate(Quaternion(Vector3::UP, 2*std::numbers::pi / 96/2));
-			model_ptr->rotate(Quaternion(Vector3::RIGHT, 2*std::numbers::pi / 96/2));
+			model_ptr->transform.basis() = Linear3::IDENTITY;
+			model_ptr->transform.basis().rotate(Quaternion(Vector3::RIGHT, pitch));
+			model_ptr->transform.basis().rotate(Quaternion(Vector3::UP, yaw));
 		}
 
 		auto end = std::chrono::steady_clock::now();
