@@ -33,6 +33,11 @@ namespace we::img {
 	{ return (*this)[x, y]; }
 
 	template <>
+	Image<col::XYZ> Image<col::XYZ>::from_ppm(std::string fn) {
+		return Image<col::XYZ>(Image<col::RGB>::from_ppm(fn));
+	}
+
+	template <>
 	Image<col::RGB> Image<col::RGB>::from_ppm(std::string fn) {
 		std::ifstream fin(fn, std::ios_base::binary);
 

@@ -24,4 +24,10 @@ namespace we::img {
 
 	template <>
 	Image<col::RGB> Image<col::RGB>::from_ppm(std::string fn);
+
+	template <>
+	Image<col::XYZ> Image<col::XYZ>::from_ppm(std::string fn);
+
+	template <>
+	Image<col::L> Image<col::L>::from_ppm(std::string fn);
 }

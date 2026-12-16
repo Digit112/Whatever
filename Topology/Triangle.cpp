@@ -22,7 +22,7 @@ namespace we::top {
 		float s1 = vertices[b].uv.x - vertices[a].uv.x;
 		float t1 = vertices[b].uv.y - vertices[a].uv.y;
 		float s2 = vertices[c].uv.x - vertices[a].uv.x;
-		float s2 = vertices[c].uv.y - vertices[a].uv.y;
+		float t2 = vertices[c].uv.y - vertices[a].uv.y;
 
 		float det = 1.0f / (s1*t2 - s2*t1);
 
@@ -31,11 +31,11 @@ namespace we::top {
 
 		result.x() = geo::Vector3(
 			 t2*E1.x - t1*E2.x,  t2*E1.y - t1*E2.y,  t2*E1.z - t1*E2.z
-		);
+		) * det;
 
 		result.y() = geo::Vector3(
 			-s2*E1.x + s1*E2.x, -s2*E1.y + s1*E2.y, -s2*E1.z + s1*E2.z
-		);
+		) * det;
 
 		return result;
 	}

@@ -7,7 +7,7 @@ namespace we::col {
 			(uint8_t) ((rhs.b - lhs.b) * t + lhs.b)
 		);
 	}
-	
+
 	RGB lerp(const RGB& a, const RGB& b, const RGB& c, float ta, float tb, float tc, float denominator = 1) {
 		return RGB(
 			(uint8_t) ((a.r * ta + b.r * tb + c.r * tc) / denominator),
@@ -15,7 +15,7 @@ namespace we::col {
 			(uint8_t) ((a.b * ta + b.b * tb + c.b * tc) / denominator)
 		);
 	}
-	
+
 	const RGB RGB::BLACK{0,   0,   0};
 	const RGB RGB::WHITE{255, 255, 255};
 

@@ -8,7 +8,7 @@ namespace we::col {
 		);
 	}
 
-	XYZ lerp(const XYZ& a, const XYZ& b, const XYZ& c, float ta, float tb, float tc, float denominator = 1) {
+	XYZ lerp(const XYZ& a, const XYZ& b, const XYZ& c, float ta, float tb, float tc, float denominator = 1.0f) {
 		return XYZ(
 			(uint8_t) ((a.x * ta + b.x * tb + c.x * tc) / denominator),
 			(uint8_t) ((a.y * ta + b.y * tb + c.y * tc) / denominator),

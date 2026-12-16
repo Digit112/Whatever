@@ -91,7 +91,7 @@ namespace we::geo {
 		});
 	}
 
-	Linear3 Linear3::orthogonalized() const {
+	Linear3 Linear3::orthogonalized() const& {
 		Linear3 copy(*this);
 		copy.orthogonalize();
 		return copy;
@@ -102,7 +102,7 @@ namespace we::geo {
 		return *this;
 	}
 
-	Linear3 Linear3::normalized() const {
+	Linear3 Linear3::normalized() const& {
 		Linear3 copy(*this);
 		copy.normalize();
 		return copy;
@@ -113,7 +113,7 @@ namespace we::geo {
 		return *this;
 	}
 
-	Linear3 Linear3::orthonormalized() const {
+	Linear3 Linear3::orthonormalized() const& {
 		Linear3 copy(*this);
 		copy.orthonormalize();
 		return copy;
