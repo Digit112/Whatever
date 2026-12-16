@@ -9,5 +9,5 @@ docs/*
 *.png
 *.jpg
 
-!assets/*
-!renders/*
+!assets/**
+!renders/**
